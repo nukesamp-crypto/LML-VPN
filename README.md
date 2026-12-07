@@ -93,4 +93,8 @@ certutil -hashfile LML-VPN-Setup-1.0.4-x64.exe SHA256
 
 <img src="assets/footer.svg" alt="LML VPN" width="100%">
 
+<br>
+
+<a href="UPDATE.md"><img src="https://img.shields.io/badge/Update-%D8%AA%D8%BA%DB%8C%DB%8C%D8%B1%D8%A7%D8%AA%20%D9%88%20%D9%86%D8%B3%D8%AE%D9%87%E2%80%8C%D9%87%D8%A7-ffc53d?style=for-the-badge&labelColor=0a1330" alt="Update"></a>
+
 </div>
