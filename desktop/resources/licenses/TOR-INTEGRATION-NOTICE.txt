@@ -1,0 +1,44 @@
+LML VPN 1.0.3 with Tor — independent modification of the LML VPN 1.0.2 Windows build
+
+This is not an official or endorsed Tor Project, Cloudflare, or LML VPN release.
+The application's original name and bundled components are retained; operation
+of every feature is not guaranteed. Standalone Tor is available in the main
+engine selector; it does not chain through a selected public configuration.
+The unsigned Windows installer is a complete offline package and does not
+download the base installer during setup.
+
+The WARP card in Aether exposes Aether's existing Cloudflare WARP WireGuard
+route; it is not a new or separate tunnelling implementation. It runs through
+the bundled Aether core, not the official Cloudflare WARP application. Account
+enrollment, service availability and connectivity depend on Cloudflare and the
+user's network. The existing MASQUE options also use WARP.
+
+Tor and Lyrebird binaries and default bridge configuration are taken without
+binary modification from the Tor Project's Windows x86_64 Expert Bundle 16.0:
+https://archive.torproject.org/tor-package-archive/torbrowser/16.0/tor-expert-bundle-windows-x86_64-16.0.tar.gz
+SHA-256: 2ee123e9167318a3742778ff704e75f01d4780f05a14522d451fe011011077c4
+The detached signature was verified against the Tor Browser Developers primary
+key fingerprint EF6E286DDA85EA2A4BA7DE684E2C6E8793298290. Tor is 0.4.9.15.
+
+The original Tor Project notices for Tor, Lyrebird, libevent, OpenSSL and zlib
+are included in resources/bin/tor/docs/. Their authors and licenses are named
+there. Source and build information: https://gitlab.torproject.org/tpo/core/tor,
+https://gitlab.torproject.org/tpo/anti-censorship/pluggable-transports/lyrebird,
+and https://gitlab.torproject.org/tpo/applications/tor-browser-build.
+
+The recovered LML application JavaScript, UI and this integration's source
+files are provided in resources/source/lml-app/, along with the installer
+configuration in resources/source/installer/. The original 1.0.2 installer:
+https://github.com/nukesamp-crypto/LML-VPN/releases/tag/v1.0.2-preview
+and the published repository: https://github.com/nukesamp-crypto/LML-VPN.
+The original third-party notice contains descriptions of a 1.0.2 source kit;
+this independent build has not established the completeness of the exact
+upstream 1.0.2 source and build kit. No such completeness is represented.
+
+Tor here is a local HTTP/SOCKS proxy, not a whole-device VPN, a kill switch or
+Tor Browser. Applications can bypass the system proxy, and normal browsers do
+not gain Tor Browser's anti-fingerprinting protections. Bridge access depends
+on the network and default bridge availability; it is not guaranteed.
+Custom bridge lines are saved locally. The system's previous proxy settings
+are restored on disconnect and on a detected Tor process failure; this can
+make traffic direct. Use Tor Browser for sensitive anonymous browsing.

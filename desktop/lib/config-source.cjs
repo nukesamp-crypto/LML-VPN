@@ -4,12 +4,11 @@ const fs=require('node:fs/promises'),path=require('node:path'),http=require('nod
 const {ThefeedController,WINDOWS_SHA256}=require('./thefeed.cjs');
 const dns=require('node:dns/promises'),net=require('node:net');
 const {GeoCountry,flagFromRemark}=require('./country.cjs');
-const {validateOfficialResolvers}=require('./thefeed-resolvers.cjs');
 const {extractLinks,parseLink,publicEntry}=require('./config-links.cjs');
 const CHANNELS=require('./telegram-channels.cjs');
 // Unverified candidates stay private; only a successful HTTPS test can enter the
 // public list. Scan more candidates than the 1,000-result display target.
-const MAX_ENTRIES=1000,MAX_CANDIDATES=6000,MAX_DNS_CHANNELS=200,WEB_CONCURRENCY=1,MAX_HIDDEN=10000;
+const MAX_ENTRIES=1000,MAX_CANDIDATES=6000,WEB_CONCURRENCY=1,MAX_HIDDEN=10000;
 // Reserve room for every channel while acquisition is in progress. If capacity
 // remains after all sources have finished, take more in fair round-robin order.
 const MAX_CACHED_AT_START=1000,WEB_FIRST=10,WEB_PER_CHANNEL=50,MERGE_STEP=100;
@@ -35,11 +34,6 @@ function pause(ms,signal){return new Promise(resolve=>{
  if(signal?.aborted)return resolve();let done=false;const finish=()=>{if(done)return;done=true;clearTimeout(timer);signal?.removeEventListener('abort',finish);resolve();};
  const timer=setTimeout(finish,ms);signal?.addEventListener('abort',finish,{once:true});
 });}
-async function mapLimited(list,limit,fn,signal){
- const values=Array(list.length);let next=0;
- await Promise.all(Array.from({length:Math.min(limit,list.length)},async()=>{while(!signal?.aborted){const i=next++;if(i>=list.length)break;values[i]=await fn(list[i],i);}}));
- return values;
-}
 function localRequest(endpoint,route,method='GET',body,timeout=5000,signal){
  return new Promise((resolve,reject)=>{
   const data=body===undefined?null:Buffer.from(JSON.stringify(body));
@@ -101,100 +95,7 @@ function googleErrorHint(error){
  return 'ارتباط امن با مسیر گوگل برقرار نشد';
 }
 
-class DnsFeedSource {
- constructor({executable,dataDir,expectedHash=WINDOWS_SHA256,sharedController=null}){
-  this.controller=new ThefeedController({executable,dataDir,expectedHash});
-  this.sharedController=sharedController;this.busy=null;this.closed=false;this.usingShared=false;this.aborter=null;
- }
- check(signal){if(this.closed||signal?.aborted)throw new Error('دریافت فید متوقف شد.');}
- async useSharedResolvers(endpoint,signal){
-  this.usingShared=false;if(!this.sharedController)return false;
-  try{
-   // Read only the live DNS list from the user's actual feed. Never change its
-   // active profile, list, bank, scores, or resolver files.
-   // Never start or stop the user's TheFeed just to scan configs. Reuse its
-   // resolver list only when its own process is already running.
-   const shared=this.sharedController.endpoint;if(!shared)return false;this.check(signal);
-   const active=await localRequest(shared,'/api/resolvers/active','GET',undefined,5000,signal);this.check(signal);
-   if(!Array.isArray(active?.resolvers)||!active.resolvers.length)return false;
-   const resolvers=validateOfficialResolvers(active.resolvers.slice(0,100));
-   const lists=await localRequest(endpoint,'/api/resolvers/lists?include=resolvers','GET',undefined,5000,signal);this.check(signal);
-   const name='LML shared DNS',old=(lists.lists||[]).find(x=>x.name===name);
-   if(!old)await localRequest(endpoint,'/api/resolvers/lists','POST',{name,resolvers},5000,signal);
-   else {
-    const previous=Array.isArray(old.resolvers)?old.resolvers:[];
-    const remove=previous.filter(x=>!resolvers.includes(x)),add=resolvers.filter(x=>!previous.includes(x));
-    if(remove.length)await localRequest(endpoint,'/api/resolvers/lists/remove','POST',{name,resolvers:remove},5000,signal);
-    if(add.length)await localRequest(endpoint,'/api/resolvers/lists/add','POST',{name,resolvers:add},5000,signal);
-   }
-   this.check(signal);await localRequest(endpoint,'/api/resolvers/lists/select','POST',{name,noScan:true},5000,signal);
-   this.usingShared=true;return true;
-  }catch{this.check(signal);return false;}
- }
- async init(signal){
-  this.check(signal);const e=await this.controller.start();this.check(signal);
-  const defaults=await localRequest(e,'/api/profiles/defaults','GET',undefined,5000,signal);
-  const d=(defaults.profiles||[]).find(p=>typeof p?.nickname==='string'&&p.nickname.includes('فیلترشکن'))||(defaults.profiles||[]).find(p=>/^cfg\./i.test(p?.domain||''));
-  if(!d||!d.domain||!d.key)throw new Error('config feed preset unavailable');
-  const p=await localRequest(e,'/api/profiles','GET',undefined,5000,signal);this.check(signal);const profiles=Array.isArray(p.profiles)?p.profiles:[];
-  const current=profiles.find(x=>x?.config?.domain===d.domain);
-  if(!current)await localRequest(e,'/api/profiles','POST',{action:'create',profile:{id:'',nickname:d.nickname||d.domain,config:{domain:d.domain,key:d.key,serverKey:d.serverKey||'',extraDomains:d.extraDomains||[],queryMode:'single',rateLimit:6}},skipCheck:true},10000,signal);
-  else if(p.active!==current.id)await localRequest(e,'/api/profiles/switch','POST',{id:current.id,skipCheck:true},10000,signal);
-  this.check(signal);const shared=await this.useSharedResolvers(e,signal);this.check(signal);
-  if(!shared){
-   const active=await localRequest(e,'/api/resolvers/active','GET',undefined,5000,signal).catch(()=>null);this.check(signal);
-   if(!Array.isArray(active?.resolvers)||!active.resolvers.length)await localRequest(e,'/api/rescan','POST',undefined,4000,signal).catch(()=>{});this.check(signal);
-  }
-  return e;
- }
- fetch({signal}={}){
-  if(this.closed)return Promise.reject(new Error('دریافت فید متوقف شد.'));
-  if(this.busy)return this.busy;
-  const aborter=new AbortController(),forward=()=>aborter.abort();this.aborter=aborter;
-  if(signal?.aborted)aborter.abort();else signal?.addEventListener('abort',forward,{once:true});
-  let job;job=this._fetch(aborter.signal).finally(async()=>{
-   signal?.removeEventListener('abort',forward);
-   // Its private TheFeed must not continue background DNS work once this
-   // on-demand search finishes. The user's shared TheFeed is never stopped.
-   await this.controller.stop().catch(()=>{});
-   if(this.busy===job)this.busy=null;if(this.aborter===aborter)this.aborter=null;
-  });this.busy=job;return job;
- }
- async _fetch(signal){
-  const e=await this.init(signal),deadline=Date.now()+55000;this.check(signal);let channels=[];
-  while(Date.now()<deadline&&!this.closed&&!signal?.aborted){
-   const list=await localRequest(e,'/api/channels','GET',undefined,5000,signal).catch(()=>null);channels=Array.isArray(list)?list:[];
-   if(channels.length)break;await pause(1500,signal);
-  }
-  this.check(signal);if(!channels.length)return [];
-  // Explicit previous channels take priority; additional channels come only
-  // from the official config-feed profile. Keep their true names and indices.
-  const indexed=channels.map((c,i)=>({name:String(c?.Name||c?.name||'').slice(0,60),index:i+1})).filter(c=>c.name&&!/[\x00-\x1f]/.test(c.name));
-  const priority=indexed.filter(c=>CHANNELS.some(x=>x.toLowerCase()===c.name.toLowerCase()));
-  const selected=[...priority,...indexed.filter(c=>!priority.includes(c))].slice(0,MAX_DNS_CHANNELS);
-  await mapLimited(selected,10,c=>localRequest(e,'/api/refresh?channel='+c.index,'POST',undefined,5000,signal).catch(()=>null),signal);this.check(signal);
-  let result=[],firstResultAt=0;
-  while(Date.now()<deadline&&!this.closed&&!signal?.aborted){
-   const buckets=await mapLimited(selected,10,async c=>{
-    const data=await localRequest(e,'/api/messages/'+c.index,'GET',undefined,5000,signal).catch(()=>null),items=[];
-    const messages=Array.isArray(data?.messages)?data.messages:[];
-    for(const message of messages){items.push(...extractLinks(String(message?.Text||message?.text||''),'@'+c.name+' · DNS/فید'));if(items.length>=100)break;}
-    return items.slice(0,100);
-   },signal);this.check(signal);
-   result=[];const longest=Math.max(0,...buckets.map(b=>b.length));
-   for(let i=0;i<longest&&result.length<MAX_CANDIDATES;i++)for(const bucket of buckets)if(bucket[i]&&result.length<MAX_CANDIDATES)result.push(bucket[i]);
-   if(result.length&&!firstResultAt)firstResultAt=Date.now();
-   if(firstResultAt&&(new Set(result.map(x=>x.source)).size>=Math.min(10,selected.length)||Date.now()-firstResultAt>=10000))break;
-   await pause(1500,signal);
-  }
-  this.check(signal);return result.slice(0,MAX_CANDIDATES);
- }
- async cancel(){
-  const job=this.busy;this.aborter?.abort();await this.controller.stop();if(job)await job.catch(()=>{});
- }
- async stop(){this.closed=true;await this.cancel();}
-}
-// Use the *actual* bundled TheFeed v0.41.0 Mirror API, not the DNS Feed and
+// Use the *actual* bundled TheFeed v0.45.0 Mirror API, not the DNS Feed and
 // not a separate JavaScript reimplementation of Google fronting. TheFeed's
 // mirror fetches public Telegram widgets through Google's Translate proxy.
 // The process has a private data directory: scanning does not add/remove the
@@ -289,20 +190,34 @@ class ConfigSources {
  constructor({app,binDir,onChange=()=>{},fetchTelegram=null,mirrorSource=null,geo=null,resolveHost=null}){
   // Do not present earlier independent Google/DNS caches as TheFeed results.
   // Keep them intact; this cache contains only data returned by TeleMirror.
-  const dir=app.getPath('userData');this.file=path.join(dir,'thefeed-mirror-google-configs.json');this.onChange=onChange;
+  const dir=app.getPath('userData');this.legacyFile=path.join(dir,'thefeed-mirror-google-configs.json');this.previousFile=path.join(dir,'lml-config-library-v2.json');this.v3File=path.join(dir,'lml-config-library-v3.json');this.file=path.join(dir,'lml-config-library-v4.json');this.onChange=onChange;
   const dev=!app.isPackaged&&process.platform!=='win32'&&process.env.LML_FEED_DEV_BIN;
   this.mirror=mirrorSource||(!fetchTelegram?new TeleMirrorSource({executable:dev||path.join(binDir(),'thefeed-client.exe'),dataDir:path.join(dir,'thefeed-config-mirror'),expectedHash:dev?null:WINDOWS_SHA256}):null);
   this.fetchTelegram=fetchTelegram||((channel,opts)=>this.mirror.fetch(channel,opts));
-  this.entries=new Map();this.latencies={};this.prepared=new Map();this.hidden=new Set();this.busy=null;this.saveQueue=Promise.resolve();this.closed=false;this.aborter=null;this.fetchedAt=null;this.stale=false;this.note='';
+  this.entries=new Map();this.latencies={};this.prepared=new Map();this.hidden=new Set();this.remembered=new Set();this.starred=new Set();
+  // How many working configs each source produced last time. The score is
+  // never shown: it only decides which source is visited first, so a good
+  // config is found in seconds instead of after the whole list.
+  this.channelScores=new Map();this.saveTimer=null;this.saveDirty=false;this.busy=null;this.saveQueue=Promise.resolve();this.closed=false;this.aborter=null;this.fetchedAt=null;this.stale=false;this.note='';
   this.geo=geo||new GeoCountry(path.join(binDir(),'geoip.dat'));
   this.resolveHost=resolveHost||(async host=>(await dns.lookup(host,{family:4})).address);
   this.hostCountries=new Map();this.emitTimer=null;this.scan=null;this.nextScanId=0;this.revision=0;
+  // No dead or incompatible historical examples are preloaded. Candidates
+  // are discovered in the existing search or explicitly entered by the user.
  }
  snapshot(){
   const tested=[...this.entries.values()].filter(c=>this.prepared.has(c.id)&&Number.isFinite(this.latencies[c.id])&&this.latencies[c.id]>=0);
   tested.sort((a,b)=>this.latencies[a.id]-this.latencies[b.id]||a.id.localeCompare(b.id));
   const scan=this.scan&&{id:this.scan.id,active:this.scan.active,channelsDone:this.scan.channelsDone,channelsTotal:CHANNELS.length,errors:this.scan.errors,found:this.scan.seen.size,tested:this.scan.tested.size,skipped:this.scan.skipped.size,stopped:this.scan.stopped};
-  return {items:tested.slice(0,MAX_ENTRIES).map(c=>({...publicEntry(c),source:'Google',countryCode:c.countryCode||flagFromRemark(c.remark),countrySource:c.countrySource||(flagFromRemark(c.remark)?'label':''),latency:this.latencies[c.id]})),candidateCount:this.entries.size,failedCount:Object.values(this.latencies).filter(ms=>ms===-1).length,fetchedAt:this.fetchedAt,stale:this.stale,note:this.note,refreshing:!!this.busy,hiddenCount:this.hidden.size,scan,revision:++this.revision};
+  const item=c=>({...publicEntry(c),name:'LML VPN',source:'Google',starred:this.starred.has(c.id),countryCode:c.countryCode||flagFromRemark(c.remark),countrySource:c.countrySource||(flagFromRemark(c.remark)?'label':''),latency:this.latencies[c.id]});
+  const live=tested.slice(0,MAX_ENTRIES),liveIds=new Set(live.map(c=>c.id));
+  // Previously successful links remain selectable after restart, but are
+  // marked untested and must be re-probed before they can be connected.
+  const savedItems=[...this.remembered].filter(id=>!liveIds.has(id)&&this.entries.has(id)).slice(0,MAX_ENTRIES).map(id=>{
+   const ms=this.latencies[id],current=this.prepared.has(id)&&Number.isFinite(ms)&&ms>=0;
+   return {...item(this.entries.get(id)),saved:!current,latency:current?ms:ms===-1?-1:null};
+  });
+  return {items:live.map(item),savedItems,candidateCount:this.entries.size,failedCount:Object.values(this.latencies).filter(ms=>ms===-1).length,fetchedAt:this.fetchedAt,stale:this.stale,note:this.note,refreshing:!!this.busy,hiddenCount:this.hidden.size,scan,revision:++this.revision};
  }
  // Candidate identities never leave the main process until a real HTTPS test
  // succeeds. On reload no previous test result is trusted as current.
@@ -313,6 +228,7 @@ class ConfigSources {
   // enter the next small batch instead of waiting behind 1,000 old results.
   return [...ids.filter(id=>!this.scan.cached.has(id)),...ids.filter(id=>this.scan.cached.has(id))];
  }
+ goodCount(){return Object.values(this.latencies).filter(ms=>Number.isFinite(ms)&&ms>=0).length;}
  getUsable(id){
   const c=this.entries.get(id),ms=this.latencies[id];
   const pinned=this.prepared.get(id);
@@ -323,36 +239,68 @@ class ConfigSources {
  // Coalesce the expensive 1,000-item sort/serialization, not just the IPC.
  emitSoon(){if(this.closed||this.emitTimer)return;this.emitTimer=setTimeout(()=>{this.emitTimer=null;if(!this.closed)this.emit();},250);this.emitTimer.unref?.();}
  async load(){
-  try{
-   const stat=await fs.stat(this.file);if(stat.size>50_000_000)return;
-   const saved=JSON.parse(await fs.readFile(this.file,'utf8'));if(saved.source!=='thefeed-google-mirror-v1'||!Array.isArray(saved.links)||!Number.isFinite(saved.fetchedAt))return;
-   this.hidden=new Set((Array.isArray(saved.hidden)?saved.hidden:[]).filter(id=>typeof id==='string'&&/^[a-f0-9]{24}$/.test(id)).slice(-MAX_HIDDEN));
-   for(const item of saved.links.slice(0,MAX_CANDIDATES)){try{const m=typeof item.source==='string'&&item.source.match(/^@([A-Za-z0-9_]+) · Google$/);if(!m||!CHANNELS.includes(m[1]))continue;const c=parseLink(item.raw);c.source=item.source;if(!this.hidden.has(c.id))this.entries.set(c.id,c);}catch{}}
-   this.fetchedAt=saved.fetchedAt;this.stale=true;this.note='موارد ذخیره‌شده پیش از نمایش دوباره آزمایش می‌شوند.';
-  }catch{}
+  // The manual-config feature was removed. Build a new v4 library containing
+  // only explicitly starred Google-channel entries. Old v2/v3 files are never
+  // changed or deleted; they remain user-owned backups that may contain secrets.
+  let saved,migrating=false,expected='';
+  for(const [file,source,legacy] of [[this.file,'lml-config-library-v4',false],[this.v3File,'lml-config-library-v3',true],[this.previousFile,'lml-config-library-v2',true]]){
+   try{const stat=await fs.stat(file);if(stat.size>50_000_000)return;saved=JSON.parse(await fs.readFile(file,'utf8'));expected=source;migrating=legacy;break;}
+   catch(e){if(e?.code==='ENOENT')continue;return;}
+  }
+  if(!saved||!Array.isArray(saved.links)||!Number.isFinite(saved.fetchedAt)||saved.source!==expected)return;
+  this.hidden=new Set((Array.isArray(saved.hidden)?saved.hidden:[]).filter(id=>typeof id==='string'&&/^[a-f0-9]{24}$/.test(id)).slice(-MAX_HIDDEN));
+  for(const item of saved.links.slice(0,MAX_CANDIDATES)){
+   try{
+    if(item.manual===true||item.starred!==true)continue;
+    const c=parseLink(item.raw),m=typeof item.source==='string'&&item.source.match(/^@([A-Za-z0-9_]+) · Google$/);
+    if(!m||!CHANNELS.includes(m[1])||this.hidden.has(c.id)||this.entries.has(c.id))continue;
+    c.source=item.source;this.entries.set(c.id,c);this.remembered.add(c.id);this.starred.add(c.id);
+   }catch{}
+   if(this.remembered.size>=MAX_ENTRIES)break;
+  }
+  this.fetchedAt=saved.fetchedAt;this.stale=true;
+  this.note=this.remembered.size?'کانفیگ‌های ستاره‌دار پیش از اتصال دوباره آزمایش می‌شوند.':'برای پیدا کردن کانفیگ، جست‌وجو را شروع کن.';
+  // Even an empty v4 prevents a deleted selection from being resurrected.
+  if(migrating)await this.persist();
  }
  persist(){
-  const contents=JSON.stringify({source:'thefeed-google-mirror-v1',fetchedAt:this.fetchedAt||Date.now(),hidden:[...this.hidden].slice(-MAX_HIDDEN),links:[...this.entries.values()].slice(0,MAX_CANDIDATES).map(c=>({raw:c.raw,source:c.source}))});
+  this.saveDirty=false;const links=[...this.remembered].filter(id=>this.entries.has(id)).slice(0,MAX_ENTRIES).map(id=>{
+   const c=this.entries.get(id);return {raw:c.raw,source:c.source,starred:this.starred.has(id)};
+  });
+  const contents=JSON.stringify({source:'lml-config-library-v4',fetchedAt:this.fetchedAt||Date.now(),hidden:[...this.hidden].slice(-MAX_HIDDEN),links});
   this.saveQueue=this.saveQueue.catch(()=>{}).then(async()=>{await fs.mkdir(path.dirname(this.file),{recursive:true});const tmp=this.file+'.tmp';await fs.writeFile(tmp,contents,{mode:0o600});await fs.rename(tmp,this.file);});return this.saveQueue;
  }
  get(id){return this.entries.get(id)||null;}
+ async setFavorite(id,enabled){
+  if(typeof id!=='string'||!this.entries.has(id)||typeof enabled!=='boolean')throw new Error('کانفیگ معتبر انتخاب نشده است.');
+  if(enabled){if(!this.remembered.has(id)&&this.remembered.size>=MAX_ENTRIES)throw new Error('ظرفیت کانفیگ‌های ذخیره‌شده پر است.');this.starred.add(id);this.remembered.add(id);}
+  else{this.starred.delete(id);this.remembered.delete(id);}
+  await this.persist();this.emit();return this.snapshot();
+ }
  setLatency(id,ms,prepared=null){
   if(!this.entries.has(id))return;
   // A connection completing after a refresh may report its old latency after
   // the refresh discarded its pin. Never turn that into an unpinned success.
   if(Number.isFinite(ms)&&ms>=0&&!prepared&&!this.prepared.has(id))return;
   this.latencies[id]=Number.isFinite(ms)&&ms>=0?Math.max(1,Math.round(ms)):-1;
+  if(this.latencies[id]>=0){
+   const source=String(this.entries.get(id)?.source||'');
+   const channel=/^@([A-Za-z0-9_]+) · /.exec(source)?.[1];
+   if(channel)this.channelScores.set(channel,(this.channelScores.get(channel)||0)+1);
+  }
   if(this.scan?.active&&this.scan.seen.has(id))this.scan.tested.add(id);
-  if(this.latencies[id]<0)this.prepared.delete(id);else if(prepared)this.prepared.set(id,{address:prepared.address,transport:{...prepared.transport}});
+  if(this.latencies[id]<0)this.prepared.delete(id);else if(prepared){this.prepared.set(id,{address:prepared.address,transport:{...prepared.transport}});}
   this.emitSoon();
   // Hostname DNS resolution is only done after the user actually tests or
   // connects to that server. It identifies ingress IP, not the exit country.
   if(this.latencies[id]>=0)void this.enrichCountry(id,true);
  }
  async enrichCountry(id,allowDNS=false){
-  const c=this.entries.get(id);if(!c||c.countryCode||flagFromRemark(c.remark))return;
+  const c=this.entries.get(id);if(!c)return;
   try{
-   let host=String(c.address||'').replace(/^\[|\]$/g,'');
+   // Prefer the exact public IP used by the successful HTTPS test; resolving
+   // the hostname again can report a different ingress or DNS-rebound address.
+   let host=String(this.prepared.get(id)?.address||c.address||'').replace(/^\[|\]$/g,'');
    if(net.isIP(host)!==4){
     if(!allowDNS||net.isIP(host))return;
     if(!this.hostCountries.has(host))this.hostCountries.set(host,this.resolveHost(host).then(ip=>this.geo.lookup(ip)).catch(()=>''));
@@ -375,12 +323,21 @@ class ConfigSources {
   if(typeof id!=='string'||!this.entries.has(id))return 0;
   this.hidden.add(id);while(this.hidden.size>MAX_HIDDEN)this.hidden.delete(this.hidden.values().next().value);
   if(this.scan?.active&&this.scan.seen.has(id)&&!this.scan.tested.has(id))this.scan.skipped.add(id);
-  this.entries.delete(id);delete this.latencies[id];this.prepared.delete(id);this.emit();await this.persist();return 1;
+  this.entries.delete(id);delete this.latencies[id];this.prepared.delete(id);this.remembered.delete(id);this.starred.delete(id);this.emit();await this.persist();return 1;
+ }
+ async clearAll(){
+  // The controller must stop scans and connections first. Persist an empty v4
+  // even if the old v2/v3/legacy files still exist, so they cannot reappear.
+  const count=this.entries.size;
+  this.entries.clear();this.latencies={};this.prepared.clear();this.hidden.clear();
+  this.remembered.clear();this.starred.clear();this.scan=null;
+  this.note='همهٔ کانفیگ‌ها حذف شدند؛ جست‌وجوی تازه فقط با درخواست تو انجام می‌شود.';
+  await this.persist();this.emit();return count;
  }
  async removeFailed(){
   // null means untested and must never be interpreted as a failed test.
-  const ids=[...this.entries.keys()].filter(id=>this.latencies[id]===-1);
-  for(const id of ids){this.hidden.add(id);this.entries.delete(id);delete this.latencies[id];this.prepared.delete(id);}
+  const ids=[...this.entries.keys()].filter(id=>this.latencies[id]===-1&&!this.remembered.has(id));
+  for(const id of ids){this.hidden.add(id);this.entries.delete(id);delete this.latencies[id];this.prepared.delete(id);this.remembered.delete(id);}
   while(this.hidden.size>MAX_HIDDEN)this.hidden.delete(this.hidden.values().next().value);
   this.emit();if(ids.length)await this.persist();return ids.length;
  }
@@ -391,7 +348,7 @@ class ConfigSources {
   // verified ones. This leaves space for fresh Google-mirrored candidates; old pings
   // are never trusted as current. The count is reset only for a new search.
   if(this.entries.size>MAX_CACHED_AT_START){
-   const all=[...this.entries],good=all.filter(([id])=>this.prepared.has(id)&&this.latencies[id]>=0),rest=all.filter(([id])=>!(this.prepared.has(id)&&this.latencies[id]>=0));
+   const all=[...this.entries],keep=([id])=>this.remembered.has(id)||(this.prepared.has(id)&&this.latencies[id]>=0),good=all.filter(keep),rest=all.filter(x=>!keep(x));
    this.entries=new Map([...good,...rest].slice(0,MAX_CACHED_AT_START));
   }
   this.latencies={};this.prepared.clear();
@@ -412,6 +369,9 @@ class ConfigSources {
     return;
    }
   }
+  // The sources that produced a working config before are visited first.
+  const order=CHANNELS.map((channel,index)=>({channel,index,score:this.channelScores.get(channel)||0}))
+   .sort((a,b)=>b.score-a.score||a.index-b.index).map(item=>item.channel);
   const groups=Array(CHANNELS.length).fill(null);
   let finished=0,unavailable=0,hadFresh=false,lastEmit=0,lastError='',consecutiveNetworkFailures=0,circuitOpen=false;
   const merge=(expand=false)=>{
@@ -446,9 +406,10 @@ class ConfigSources {
   let next=0;
   const worker=async()=>{
    while(!signal.aborted&&!this.closed){
-    const i=next++;if(i>=CHANNELS.length)break;
+    const i=next++;if(i>=order.length)break;
+    const channel=order[i];
     let items=null,error=null;
-    try{items=await this.fetchTelegram(CHANNELS[i],{signal});}catch(e){error=e;lastError=mirrorErrorHint(e);}
+    try{items=await this.fetchTelegram(channel,{signal});}catch(e){error=e;lastError=mirrorErrorHint(e);}
     if(signal.aborted||this.closed)break;
     if(items===null){
      groups[i]={items:[]};unavailable++;
@@ -456,7 +417,7 @@ class ConfigSources {
      // repeatedly hitting a broken transport is slow and wastes mobile data.
      consecutiveNetworkFailures=error?.code==='MIRROR_NOT_FOUND'?0:consecutiveNetworkFailures+1;
     }else{
-     groups[i]={items:Array.isArray(items)?items.slice(0,WEB_PER_CHANNEL).map(c=>({...c,source:'@'+CHANNELS[i]+' · Google'})):[]};
+     groups[i]={items:Array.isArray(items)?items.slice(0,WEB_PER_CHANNEL).map(c=>({...c,source:'@'+channel+' · Google'})):[]};
      consecutiveNetworkFailures=0;
     }
     finished++;if(this.scan){this.scan.channelsDone=finished;this.scan.errors=unavailable;}
@@ -471,7 +432,7 @@ class ConfigSources {
    this.note=channelNote();this.emit();if(this.entries.size<MAX_CANDIDATES)await pause(25,signal);
   }
   if(this.closed||signal.aborted)return;
-  if(hadFresh){this.note=channelNote();await this.persist();}
+  if(hadFresh){this.note=channelNote();}
   else{this.stale=true;this.note=channelNote()+(this.entries.size?' مورد تازه پیدا نشد؛ موارد ذخیره‌شده پس از آزمون نمایش داده می‌شوند.':' کانفیگی از میرور TheFeed دریافت نشد؛ اتصال شبکه و دسترسی Google را بررسی کن.');}
  }
 
@@ -481,13 +442,13 @@ class ConfigSources {
   if(job)await job.catch(()=>{});
   if(!this.closed){
    // Keep partial candidates and verified results; a later explicit search can restart.
-   if(job&&this.entries.size)await this.persist().catch(()=>{});
+   // Current scan results remain in memory only, unless explicitly starred.
    if(this.scan){this.scan.stopped=true;this.scan.active=false;}
    const hasSuccess=[...this.entries.values()].some(c=>this.prepared.has(c.id)&&Number.isFinite(this.latencies[c.id])&&this.latencies[c.id]>=0);
    const outcome=hasSuccess?'نتیجه‌های موفق حفظ شدند.':'هنوز نتیجهٔ موفقی پیدا نشده است.';
    this.note=this.scan?`متوقف شد؛ میرور TheFeed و Google: ${this.scan.channelsDone.toLocaleString('fa-IR')} از ${CHANNELS.length.toLocaleString('fa-IR')} کانال بررسی شد. ${outcome}`:`جست‌وجو و آزمون متوقف شد. ${outcome}`;this.emit();
   }
  }
- async stop(){this.closed=true;if(this.emitTimer){clearTimeout(this.emitTimer);this.emitTimer=null;}this.aborter?.abort();if(this.mirror)await this.mirror.stop().catch(()=>{});if(this.busy)await this.busy.catch(()=>{});await this.saveQueue.catch(()=>{});}
+ async stop(){this.closed=true;if(this.emitTimer){clearTimeout(this.emitTimer);this.emitTimer=null;}if(this.saveTimer){clearTimeout(this.saveTimer);this.saveTimer=null;}this.aborter?.abort();if(this.mirror)await this.mirror.stop().catch(()=>{});if(this.busy)await this.busy.catch(()=>{});if(this.saveDirty)await this.persist().catch(()=>{});await this.saveQueue.catch(()=>{});}
 }
-module.exports={CHANNELS,MAX_ENTRIES,MAX_CANDIDATES,WEB_CONCURRENCY,GOOGLE_HOST,GOOGLE_MIRROR,GOOGLE_ROUTES,ConfigSources,TeleMirrorSource,DnsFeedSource,googleTelegram,localRequest};
+module.exports={CHANNELS,MAX_ENTRIES,MAX_CANDIDATES,WEB_CONCURRENCY,GOOGLE_HOST,GOOGLE_MIRROR,GOOGLE_ROUTES,ConfigSources,TeleMirrorSource,googleTelegram,localRequest};

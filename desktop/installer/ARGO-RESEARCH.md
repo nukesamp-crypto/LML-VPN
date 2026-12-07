@@ -1,0 +1,13 @@
+# ArgoVPN compatibility notes
+
+This independent, unofficial experimental interoperability layer is not endorsed by or affiliated with ArgoVPN. It uses public interoperability data from ArgoVPN's official signed Android APK and observed signed network envelopes. The new JavaScript implementation is in `lib/argo-protocol.cjs` and `lib/argo-engine.cjs`; no third-party unlicensed Argo Desktop source or Android APK is redistributed here.
+
+- Official project and documentation: https://argovpn.com/ and https://argovpn.com/argovpn-network
+- Public config, signed by ArgoVPN's embedded public key: https://s3.amazonaws.com/argovpn/browse/data6.br; a second HTTPS location is used only if its signature validates under the same pinned key.
+- Public RSA request key and ECDSA config/bridge verification keys were located in the official APK https://s3.amazonaws.com/argovpn/argovpn-universal.apk. They are public verification/encryption material, not private keys. APK observed SHA-256: `90bc71cd10e6200f6f9a020506a4632bf651e9fa9a97b6d2d054460006635f34`.
+- The implemented subset includes protocol A bridge signatures, public configs, a Falcon hostname template, authenticated session exchange, VMess-over-WebSocket/TLS via the already bundled Xray core, keepalive and disconnect. It is not a complete ArgoVPN client. Other bridge protocols and features are not supported; Falcon has not passed a live end-to-end test.
+- DNS uses system IPv4 lookup; the resolved server IP is used as the outbound address and the designated hostname is used for TLS. Public and Bridge passed live authenticated HTTPS, keepalive, tunneled disconnect, Windows Xray and a Windows Node runtime under Wine. Wine’s per-user Windows proxy registry was set only after verification and restored on disconnect. This is still not a test on genuine Windows, nor a leak test or independent security audit.
+
+Other third-party licenses and source notices remain in the `resources/licenses` and `resources/source` directories. In particular, the pre-existing ZedSecure notice must remain for the bundled components even where it mentions features not exposed by this edition. Completeness of corresponding source for every pre-existing binary has not been established.
+
+- Revision r2 places Argo in the home engine selector, connects via the existing guarded Argo/Xray dispatcher, tries up to 30 signed public servers, and can retry up to four public IPv4 DNS answers at authentication. Progress and errors are shown on the main connection card; connected requires a successful HTTPS test. Server availability on another network is not guaranteed.

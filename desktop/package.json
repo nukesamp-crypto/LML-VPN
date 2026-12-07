@@ -1,7 +1,7 @@
 {
   "name": "lml-vpn",
-  "version": "1.0.1",
-  "description": "LML VPN — desktop connections and TheFeed",
+  "version": "1.0.4",
+  "description": "LML VPN — اتصال، کانفیگ و TheFeed (ویندوز و اندروید)",
   "author": "LML VPN",
   "license": "GPL-3.0-or-later",
   "main": "main.cjs",
@@ -9,7 +9,9 @@
   "scripts": {
     "start": "electron .",
     "build:win": "electron-builder --win nsis --x64",
-    "test": "node --test test/*.test.cjs"
+    "test": "node --test test/*.test.cjs",
+    "fetch:tor": "node tools/fetch-tor.cjs",
+    "fetch:all": "node tools/fetch-thefeed.cjs && node tools/fetch-xray.cjs && node tools/fetch-geo.cjs && node tools/fetch-tor.cjs"
   },
   "devDependencies": {
     "electron": "45.2.1",
@@ -41,6 +43,10 @@
       {
         "from": "resources/licenses",
         "to": "licenses"
+      },
+      {
+        "from": "resources/source",
+        "to": "source"
       }
     ],
     "win": {
@@ -56,7 +62,7 @@
       "signExecutable": false
     },
     "nsis": {
-      "artifactName": "LML-VPN-Setup-${version}.exe",
+      "artifactName": "LML-VPN-Setup-${version}-x64.exe",
       "oneClick": false,
       "allowToChangeInstallationDirectory": false,
       "createDesktopShortcut": true,

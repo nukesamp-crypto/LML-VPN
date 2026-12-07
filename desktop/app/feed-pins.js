@@ -14,8 +14,8 @@
     marker.dataset.lmlPinBadge = '1';
     marker.className = 'lml-feed-pin-badge';
     marker.textContent = '📌';
-    marker.title = 'سنجاق‌شده در LML';
-    marker.setAttribute('aria-label', 'سنجاق‌شده در LML');
+    marker.title = 'سنجاق‌شده در LML VPN';
+    marker.setAttribute('aria-label', 'سنجاق‌شده در LML VPN');
     parent.append(marker);
   }
   function row(kind) {

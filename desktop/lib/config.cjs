@@ -2,17 +2,30 @@
 const net = require('node:net');
 const { domainToASCII } = require('node:url');
 const {PRESETS,buildRouting}=require('./routing.cjs');
+const {DEFAULT_AETHER,cleanAether}=require('./aether-options.cjs');
+const {upstreamInproxyProtocols}=require('./server-list.cjs');
 
+const GAME_MODES = Object.freeze(['clean', 'dns', 'warp']);
 const DEFAULTS = Object.freeze({
   engine: 'shiro',
   systemProxy: true,
   autoStart: false,
+  autoConnect: false,
+  theme: 'light',
+  speedTray: false,
+  shiroMode: 'normal',
   cdnIPs: '',
   sniNames: '',
+  // LML clean-IP profile: filled by the scanner and used by the core.
+  lmlIPs: '',
+  lmlSNI: '',
+  useLmlProfile: false,
+  conduit: false,
   region: '',
   lanternTag: '',
   routingPreset: 'global',
-  routingCustom: ''
+  routingCustom: '',
+  ...DEFAULT_AETHER
 });
 
 function splitList(value) {
@@ -35,24 +48,52 @@ function parseCdn(value, sni) {
   if (names.length && !ips.length) throw new Error('برای استفاده از SNI سفارشی، حداقل یک IP یا CIDR لبهٔ CDN هم وارد کن.');
   return { ips, names };
 }
+// Merges the manual CDN candidates with the LML profile. The LML profile only
+// reaches the core when the "use the LML profile" toggle is on; the game route
+// always uses the LML profile and passes it as the manual list.
+function mergeCdn(manual, lml, useLml) {
+  const ips = [...new Set([...manual.ips, ...(useLml ? lml.ips : [])])].slice(0, 100);
+  const names = [...new Set([...manual.names, ...(useLml ? lml.names : [])])].slice(0, 100);
+  return { ips, names: names.length && ips.length ? names : [] };
+}
 function cleanSettings(raw = {}) {
-  const r = { ...DEFAULTS };
-  if (raw.engine === 'shiro' || raw.engine === 'lantern') r.engine = raw.engine;
+  const r = { ...DEFAULTS, ...cleanAether(raw) };
+  if (['shiro','lantern','aether'].includes(raw.engine)) r.engine = raw.engine;
   if (typeof raw.systemProxy === 'boolean') r.systemProxy = raw.systemProxy;
   if (typeof raw.autoStart === 'boolean') r.autoStart = raw.autoStart;
+  if (typeof raw.autoConnect === 'boolean') r.autoConnect = raw.autoConnect;
+  if (raw.theme === 'dark' || raw.theme === 'light') r.theme=raw.theme;
+  if (typeof raw.speedTray === 'boolean') r.speedTray=raw.speedTray;
+  if (['normal','strong','fronted','conduit'].includes(raw.shiroMode)) r.shiroMode=raw.shiroMode;
   if (typeof raw.cdnIPs === 'string') r.cdnIPs = raw.cdnIPs.slice(0, 8000);
   if (typeof raw.sniNames === 'string') r.sniNames = raw.sniNames.slice(0, 8000);
+  if (typeof raw.lmlIPs === 'string') r.lmlIPs = raw.lmlIPs.slice(0, 8000);
+  if (typeof raw.lmlSNI === 'string') r.lmlSNI = raw.lmlSNI.slice(0, 8000);
+  if (typeof raw.useLmlProfile === 'boolean') r.useLmlProfile = raw.useLmlProfile;
+  if (typeof raw.conduit === 'boolean') r.conduit = raw.conduit;
   if (typeof raw.region === 'string' && /^(?:|[A-Z]{2})$/.test(raw.region)) r.region = raw.region;
   if (typeof raw.lanternTag === 'string' && raw.lanternTag.length <= 256 && !/[\x00-\x1f]/.test(raw.lanternTag)) r.lanternTag = raw.lanternTag;
   if (typeof raw.routingPreset==='string' && PRESETS.has(raw.routingPreset)) r.routingPreset=raw.routingPreset;
   if (typeof raw.routingCustom==='string') r.routingCustom=raw.routingCustom.slice(0,12000);
   parseCdn(r.cdnIPs, r.sniNames);
+  parseCdn(r.lmlIPs, r.lmlSNI);
   buildRouting({preset:r.routingPreset,custom:r.routingCustom});
   return r;
 }
+// Conduit relays are reachable through the in-proxy transport of the bundled
+// core. The protocol list is derived from the upstream rules instead of being
+// written by hand, so it always matches the in-proxy variants the bundled
+// core actually implements: every tunnel protocol that is neither a
+// refraction protocol nor a fronted-MEEK-CDN protocol gets its
+// "INPROXY-WEBRTC-" variant.
+const CONDUIT_PROTOCOLS = Object.freeze(upstreamInproxyProtocols());
 function psiphonConfig(base, settings, httpPort, socksPort, dataDir) {
   if (!base || typeof base !== 'object' || !base.PropagationChannelId || !base.SponsorId) throw new Error('پروفایل سایفون معتبر نیست.');
-  const {ips,names} = parseCdn(settings.cdnIPs, settings.sniNames);
+  const manual = parseCdn(settings.cdnIPs, settings.sniNames);
+  const lml = parseCdn(settings.lmlIPs, settings.lmlSNI);
+  // The LML profile is a separate list. It only feeds the core as an extra
+  // CDN candidate when the toggle is on.
+  const {ips,names} = mergeCdn(manual, lml, settings.useLmlProfile === true);
   const c = {...base,
     DataRootDirectory: dataDir,
     ClientPlatform: 'Windows_LML',
@@ -63,9 +104,21 @@ function psiphonConfig(base, settings, httpPort, socksPort, dataDir) {
     DisableLocalHTTPProxy: false,
     // Empty ListenInterface makes the upstream core bind to loopback.
     ListenInterface: '',
-    EmitDiagnosticNotices: false,
-    FrontedMeekCDNScanUseBuiltInSpec: true
+    // The diagnostic notices carry the reason a connection attempt failed.
+    // They are consumed by the main process only: no server address ever
+    // reaches the renderer.
+    EmitDiagnosticNotices: true,
+    FrontedMeekCDNScanUseBuiltInSpec: true,
+    // This field is implemented by the bundled fork: one attempt per
+    // supported protocol/server, with a larger establishment worker pool.
+    AggressiveEstablishment: settings.shiroMode==='strong'||settings.shiroMode==='conduit'
   };
+  // Fronted mode limits attempts to the fork's documented CDN protocols.
+  delete c.LimitTunnelProtocols;
+  if(settings.shiroMode==='fronted')c.LimitTunnelProtocols=['FRONTED-MEEK-OSSH','FRONTED-MEEK-HTTP-OSSH','FRONTED-MEEK-QUIC-OSSH'];
+  // Conduit mode prefers the relay network of Psiphon; the bundled core ships
+  // the matching server entries and can fall back to a direct attempt.
+  if(settings.shiroMode==='conduit')c.LimitTunnelProtocols=CONDUIT_PROTOCOLS.slice();
   // The real fork's key is FrontedMeekCDNScanSpec, NOT CustomServerEntries.
   delete c.FrontedMeekCDNScanSpec;
   if (ips.length) {
@@ -74,4 +127,4 @@ function psiphonConfig(base, settings, httpPort, socksPort, dataDir) {
   }
   return c;
 }
-module.exports = { DEFAULTS, cleanSettings, parseCdn, psiphonConfig, ipv4OrCIDR, hostname };
+module.exports = { DEFAULTS, GAME_MODES, CONDUIT_PROTOCOLS, cleanSettings, parseCdn, psiphonConfig, ipv4OrCIDR, hostname };

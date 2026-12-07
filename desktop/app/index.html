@@ -9,7 +9,12 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="feed-entry.css">
   <link rel="stylesheet" href="light-theme.css">
+  <link rel="stylesheet" href="dark-theme.css">
+  <link rel="stylesheet" href="desktop-upgrades.css">
+  <link rel="stylesheet" href="scanner-feed-lab.css">
+  <link rel="stylesheet" href="argo-lab.css">
   <script defer src="app.js"></script>
+  <script defer src="scanner-feed-lab.js"></script>
 </head>
 <body>
 <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -22,7 +27,9 @@
   <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.4c0 4.6 3.2 7.8 7.5 9.6 4.3-1.8 7.5-5 7.5-9.6V6z"/><path d="m9 12 2 2 4-4"/></symbol>
   <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 2.9v9.3"/><path d="M7.4 5.6a8.6 8.6 0 1 0 9.2 0"/></symbol>
   <symbol id="i-lantern" viewBox="0 0 24 24"><path d="M9 5a3 3 0 0 1 6 0M8 7h8l-1-2H9L8 7ZM7 20h10M8 20l1-2h6l1 2M8 8C6 10 6 16 9 18m7-10c2 2 2 8-1 10"/><path d="M10 16c-1.4-1.6-.5-3.2 1-5 .2 1 1.2 1.4 1.5 2.1.5-.4.7-.8.8-1.3 1.6 1.6 1.8 3 .7 4.2-.9 1-3.1 1-4 0Z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></symbol>
   <symbol id="i-spark" viewBox="0 0 24 24"><path d="m13 2-8 12h6l-1 8 9-12h-6z"/></symbol>
+  <symbol id="i-tor" viewBox="0 0 24 24"><path d="M12 2.8c.4 2-1.6 3.1-3.5 4.8C6.4 9.5 5 11.7 5 14.3a7 7 0 0 0 14 0c0-2.6-1.4-4.8-3.5-6.7C13.6 5.9 11.6 4.8 12 2.8Z"/><path d="M12 7.1c-2 2.1-3.1 4.4-3.1 7.1 0 2.6 1.2 4.8 3.1 6.1M12 7.1c2 2.1 3.1 4.4 3.1 7.1 0 2.6-1.2 4.8-3.1 6.1"/></symbol>
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></symbol>
   <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 3 11l7.5 2.5L13 21z"/><path d="m10.5 13.5 5-5"/></symbol>
   <symbol id="i-external" viewBox="0 0 24 24"><path d="M13 5h6v6M19 5l-8 8"/><path d="M18 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4"/></symbol>
@@ -33,6 +40,8 @@
   <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3.4 12h17.2M12 3c3 3.1 4.4 6.1 4.4 9s-1.4 5.9-4.4 9c-3-3.1-4.4-6.1-4.4-9S9 6.1 12 3Z"/></symbol>
   <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></symbol>
   <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></symbol>
+  <symbol id="i-game" viewBox="0 0 24 24"><path d="M7 8h10a4 4 0 0 1 3.9 3.1l1 4A3 3 0 0 1 19 18a3 3 0 0 1-2.4-1.2L15 15H9l-1.6 1.8A3 3 0 0 1 5 18a3 3 0 0 1-2.9-2.9l1-4A4 4 0 0 1 7 8Z"/><path d="M8 11v3M6.5 12.5h3M16 11.5h.01M18 13.5h.01"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></symbol>
 </svg>
 <div class="app-shell">
   <aside class="sidebar" aria-label="ناوبری اصلی">
@@ -42,26 +51,25 @@
       <button class="nav-item active" data-nav="home"><svg><use href="#i-home"/></svg><span>صفحه اصلی</span><i></i></button>
       <button class="nav-item feed-nav" data-nav="feed"><svg><use href="#i-feed"/></svg><span>تلگرام (The Feed)</span><i></i></button>
       <button class="nav-item" data-nav="configs"><svg><use href="#i-server"/></svg><span>کانفیگ و زنجیره</span><i></i></button>
-      <button class="nav-item" data-nav="engines"><svg><use href="#i-grid"/></svg><span>آی‌پی شیر و خورشید</span><i></i></button>
-      <button class="nav-item nav-coming" type="button" disabled aria-disabled="true" title="Ather؛ به‌زودی"><svg><use href="#i-spark"/></svg><span dir="ltr">Ather</span><small>به‌زودی</small></button>
+      <button class="nav-item win-only" data-nav="scanner"><svg><use href="#i-globe"/></svg><span>اسکنر IP</span><i></i></button>
       <button class="nav-item" data-nav="settings"><svg><use href="#i-settings"/></svg><span>تنظیمات</span><i></i></button>
-      <button class="nav-item" data-nav="credits"><svg><use href="#i-spark"/></svg><span>سپاس از پروژه‌ها</span><i></i></button>
+      <button class="nav-item" data-nav="credits"><svg><use href="#i-info"/></svg><span>سپاس از پروژه‌ها</span><i></i></button>
     </nav>
     <div class="sidebar-bottom">
-      <button class="channel-card" data-link="channel"><span class="channel-icon"><svg><use href="#i-send"/></svg></span><span><b>کانال LML</b><small>اخبار و همراهی در تلگرام</small></span><svg class="channel-arrow"><use href="#i-external"/></svg></button>
-      <div class="version"><span class="version-dot"></span><span id="platform-note">نسخهٔ برنامه</span><small>v1.0.1</small></div>
+      <button class="channel-card" data-link="channel"><span class="channel-icon"><svg><use href="#i-send"/></svg></span><span><b>کانال LML VPN</b><small>اخبار و همراهی در تلگرام</small></span><svg class="channel-arrow"><use href="#i-external"/></svg></button>
+      <div class="version"><span class="version-dot"></span><span id="platform-note"></span><small>1.0.4</small></div>
     </div>
   </aside>
   <main class="main">
     <header class="topbar">
-      <div class="top-greeting"><div class="mobile-brand"><img src="assets/lml-icon.png" alt=""><strong dir="ltr">LML VPN</strong></div><span class="eyebrow">به LML VPN خوش اومدی</span><h1 id="page-heading">آزادی، فقط یک لمس فاصله داره.</h1><p id="page-subheading">موتورت رو انتخاب کن و به اینترنت دلخواهت وصل شو.</p></div>
+      <div class="top-greeting"><div class="mobile-brand"><img src="assets/lml-icon.png" alt=""><strong dir="ltr">LML VPN</strong></div><span class="eyebrow">به LML VPN خوش اومدی</span><h1 id="page-heading">آزادی، فقط یک لمس فاصله داره.</h1><p id="page-subheading">موتور اتصال را انتخاب کن و دکمه را بزن.</p></div>
       <div class="top-actions"><span id="top-status" class="status-pill"><span></span>قطع</span><div class="window-controls"><button data-window="minimize" aria-label="کوچک کردن">−</button><button data-window="maximize" aria-label="بزرگ کردن">□</button><button data-window="close" aria-label="بستن">×</button></div></div>
     </header>
     <div id="preview-banner" class="notice preview-notice hidden"><svg><use href="#i-info"/></svg><span>این فقط پیش‌نمایش طراحی است و از داخل مرورگر اتصال واقعی برقرار نمی‌کند.</span></div>
     <div id="android-banner" class="notice android-notice hidden"><svg><use href="#i-info"/></svg><span>برای اتصال، اجازهٔ VPN اندروید را تأیید کن.</span></div>
     <div class="pages">
       <section class="page active" data-page="home">
-        <div class="heritage-banner card"><img class="heritage-lml" src="assets/lml-wordmark.png" alt="LML"></div>
+        <div class="heritage-banner card"><img class="heritage-brand" src="assets/lml-wordmark.png" alt="LML VPN"></div>
         <div class="dashboard-grid">
           <div class="connect-card card">
             <div class="card-heading"><div><span class="tiny-label">وضعیت اتصال</span><h2>مرکز اتصال <span class="heading-spark">✦</span></h2></div><div class="orbit-icon"><svg><use href="#i-shield"/></svg></div></div>
@@ -70,18 +78,91 @@
             </div>
             <div class="connection-copy"><div class="state-line"><span class="state-dot" id="state-dot"></span><strong id="state-title">قطع هستی</strong></div><p id="state-detail">برای شروع، دکمهٔ بالا رو لمس کن.</p></div>
             <div class="connection-metrics"><div><span>مدت اتصال</span><b id="connection-timer" dir="ltr">00:00:00</b></div><div><span>پینگ مسیر</span><b id="connection-ping" dir="ltr">—</b></div></div>
+            <div class="exit-country"><span id="exit-country-title">خروجی این اتصال</span><span class="exit-country-value"><img id="exit-flag" class="hidden" alt=""><b id="exit-country">نامشخص</b></span></div>
+            <div id="lantern-public-ip" class="lantern-public-ip hidden" aria-live="polite"><span>IP مشاهده‌شدهٔ این درخواست</span><b id="lantern-ip-value" dir="ltr">—</b><small>به‌دلیل مسیریابی تفکیکی، این درخواست ممکن است مستقیم باشد و خروجی لنترن را اثبات نمی‌کند.</small></div>
             <div class="connection-bottom"><span><svg><use href="#i-lock"/></svg> <span id="scope-label">پراکسی سیستم</span></span><span class="divider"></span><span><svg><use href="#i-spark"/></svg> <span id="selected-engine-mini">شیر و خورشید</span></span></div>
           </div>
           <div class="right-column">
             <div class="engine-panel card"><div class="section-title"><div><span class="tiny-label">قدرت انتخاب با توئه</span><h3>موتور اتصال</h3></div><svg><use href="#i-spark"/></svg></div><p class="section-sub">یکی رو انتخاب کن</p>
-              <button class="engine-choice active" data-engine="shiro"><span class="engine-icon shiro-icon"><img src="assets/lml-icon.png" alt=""></span><span class="engine-text"><b>شیر و خورشید</b><small dir="ltr">PSIPHON CORE</small></span><span class="choice-check"><svg><use href="#i-check"/></svg></span></button>
+              <button class="engine-choice active" data-engine="shiro"><span class="engine-icon shiro-icon" aria-hidden="true"><svg><use href="#i-sun"/></svg></span><span class="engine-text"><b>شیر و خورشید</b><small dir="ltr">PSIPHON CORE</small></span><span class="choice-check"><svg><use href="#i-check"/></svg></span></button>
               <button class="engine-choice" data-engine="lantern"><span class="engine-icon lantern-icon"><svg><use href="#i-lantern"/></svg></span><span class="engine-text"><b>لنترن</b><small dir="ltr">LANTERN</small></span><span class="choice-check"><svg><use href="#i-check"/></svg></span></button>
+              <button class="engine-choice win-only" data-engine="aether"><span class="engine-icon aether-icon"><svg><use href="#i-spark"/></svg></span><span class="engine-text"><b>اتر</b><small dir="ltr">MASQUE · WIREGUARD</small></span><span class="choice-check"><svg><use href="#i-check"/></svg></span></button>
+              <button type="button" class="engine-choice win-only" data-engine="argo" aria-pressed="false"><span class="engine-icon argo-icon" aria-hidden="true"><svg><use href="#i-globe"/></svg></span><span class="engine-text"><b>آرگو</b><small dir="ltr">ARGOVPN · EXPERIMENTAL</small></span><span class="choice-check"><svg><use href="#i-check"/></svg></span></button>
+              <button class="engine-choice win-only" data-engine="tor"><span class="engine-icon tor-icon"><svg><use href="#i-tor"/></svg></span><span class="engine-text"><b>تور</b><small dir="ltr">TOR · BRIDGES</small></span><span class="choice-check"><svg><use href="#i-check"/></svg></span></button>
+              <div class="shiro-controls argo-home-controls hidden win-only" id="argo-home-controls" aria-label="تنظیمات آرگو">
+                <label for="argo-method">روش اتصال آرگو</label>
+                <select id="argo-method"><option value="public">شبکهٔ عمومی آرگو</option><option value="bridge">پل آرگو</option><option value="falcon">فالکن</option></select>
+                <div id="argo-bridge-box" class="argo-input hidden"><label for="argo-bridge">بلوک کامل پل امضاشده</label><textarea id="argo-bridge" dir="ltr" rows="5" maxlength="16384" spellcheck="false" placeholder="-----BEGIN ARGO VPN BRIDGE BLOCK-----"></textarea><small>فقط پل‌های امضاشدهٔ نوع A پشتیبانی می‌شوند؛ متن پل ذخیره نمی‌شود.</small><div class="argo-bridge-actions"><a id="argo-bridge-help" class="text-link" href="https://bridge.argovpn.com/" target="_blank" rel="noopener">site ↗</a></div></div>
+                <div id="argo-falcon-box" class="argo-input hidden"><label for="argo-falcon">دامنهٔ فالکن</label><input id="argo-falcon" dir="ltr" maxlength="300" spellcheck="false" autocomplete="off" placeholder="example.com"><small>دامنه باید از قبل برای فالکن ArgoVPN تنظیم شده باشد؛ سازگاری فالکن هنوز به‌طور کامل تأیید نشده است.</small></div>
+                <div id="argo-input-error" class="argo-warning hidden" role="alert"></div>
+                <div id="argo-recovery" class="argo-warning hidden" role="alert">فایل بازیابی نسخهٔ قبلی باقی مانده است. ابتدا با همان نسخه تنظیمات را بازگردان؛ فایل پشتیبان را حذف نکن.</div>
+                <div class="argo-actions"><button type="button" class="button subtle" data-link="argoHelp">راهنمای آرگو ↗</button></div>
+                <small>برای اتصال یا قطع، دکمهٔ اصلی را بزن. «متصل» فقط پس از آزمون HTTPS نمایش داده می‌شود.</small>
+                <p id="argo-local" class="argo-local hidden" dir="ltr"></p>
+                <small>پیاده‌سازی مستقل و غیررسمی است؛ پراکسی است، نه VPN کامل. اتصال خودکار آرگو در شروع برنامه فعال نیست.</small>
+              </div>
+              <div class="shiro-controls tor-home-controls hidden" id="tor-home-controls">
+                <label for="home-tor-transport">روش اتصال Tor</label>
+                <select id="home-tor-transport"><option value="snowflake">Snowflake</option><option value="obfs4">obfs4</option><option value="direct">اتصال مستقیم Tor</option><option value="custom">پل دستی</option></select>
+                <div id="home-tor-custom" class="tor-home-custom hidden"><label for="home-tor-bridges">خطوط پل Tor</label><textarea id="home-tor-bridges" dir="ltr" rows="4" maxlength="16000" spellcheck="false" placeholder="obfs4 192.0.2.1:443 ..."></textarea><small>هر پل را در یک خط وارد کن؛ پل‌ها روی همین دستگاه ذخیره می‌شوند.</small><button type="button" class="button subtle" data-link="torBridges">دریافت پل از Tor Project ↗</button></div>
+                <small>Tor در اینجا پراکسی است، نه VPN تمام‌دستگاه.</small>
+              </div>
+              <div class="shiro-controls" id="shiro-controls"><label for="shiro-mode">حالت شیر و خورشید</label><select id="shiro-mode"><option value="normal">عادی · همهٔ پروتکل‌ها</option><option value="strong">قوی · تلاش هم‌زمان بیشتر</option><option value="fronted">CDN · مسیرهای فرانت‌شده</option><option value="conduit">کاندوئیت · رله‌های Psiphon</option></select><small>حالت قوی تلاش‌های موازی بیشتری انجام می‌دهد، اما ممکن است کندتر باشد یا وصل نشود؛ در این صورت حالت عادی را امتحان کن.</small><label class="shiro-lml-toggle" for="shiro-use-lml"><span class="switch"><input id="shiro-use-lml" type="checkbox"><span></span></span><span><b>استفاده از پروفایل تمیز</b><small>IPهای تمیز اسکن‌شده به‌عنوان کاندیدای CDN به هسته داده می‌شود.</small></span></label><details class="shiro-details"><summary>IP و SNI دستی</summary>        <div class="shiro-manual"><div class="form-grid"><label>آدرس IP یا CIDR لبهٔ CDN<textarea id="cdn-ips" dir="ltr" rows="3" placeholder="IP / CIDR"></textarea><small>فقط IP هم کافی است و نیازی به وارد کردن دامنه نیست. چند آدرس را با کاما یا خط جدید جدا کن. این IP کاندیدای CDN است، نه سرور مستقل.</small></label><label>نام‌های SNI سفارشی<textarea id="sni-names" dir="ltr" rows="2" placeholder="example.com"></textarea><small>اختیاری؛ فقط با IP یا CIDR بالا برای موتور شیر و خورشید استفاده می‌شود. موفقیت به شبکه بستگی دارد.</small></label></div><button class="button primary" id="save-engine">ذخیره تنظیمات <svg><use href="#i-check"/></svg></button></div></details></div>
               <div class="engine-foot"><span class="tiny-dot"></span> تنظیمات هر موتور متفاوته</div>
             </div>
             <div class="country-card card"><div class="country-heading"><span class="quick-icon"><svg><use href="#i-globe"/></svg></span><div><b>کشور اتصال</b><small id="country-subtitle">برای موتور انتخاب‌شده</small></div><button id="refresh-countries" class="country-refresh hidden" aria-label="دریافت فهرست کشورها"><svg><use href="#i-refresh"/></svg></button></div><label class="country-select-label" for="home-region">انتخاب کشور</label><select id="home-region" aria-describedby="country-hint"><option value="">انتخاب خودکار</option></select><p id="country-hint">کشورها بر اساس فهرست واقعی موتور نمایش داده می‌شوند.</p></div>
           </div>
         </div>
-        <div class="bottom-grid"><button class="feature-card card feed-feature" data-nav="feed"><span class="feature-icon feed-icon"><svg><use href="#i-feed"/></svg></span><span><b>تلگرام (The Feed)</b><small>کانال‌ها و پیام‌رسان TheFeed</small></span><svg class="feature-arrow"><use href="#i-chevron"/></svg></button><button class="feature-card card" data-nav="engines"><span class="feature-icon blue"><svg><use href="#i-server"/></svg></span><span><b>آی‌پی شیر و خورشید</b><small>موتورها و آدرس‌های اتصال</small></span><svg class="feature-arrow"><use href="#i-chevron"/></svg></button><button class="feature-card card" data-nav="settings"><span class="feature-icon gold"><svg><use href="#i-settings"/></svg></span><span><b>همه‌چیز تحت کنترل تو</b><small>تنظیمات کاربردی برنامه</small></span><svg class="feature-arrow"><use href="#i-chevron"/></svg></button></div>
+
+      <section id="aether-home" class="win-only hidden" aria-label="تنظیمات اتر">
+        <div class="aether-simple card">
+          <div class="aether-compact-head">
+            <div><span class="tiny-label" dir="ltr">ADVANCED CONNECTION</span><h2>اتر</h2><p>مسیر WARP را با پروتکل دلخواه انتخاب کن و دکمهٔ اتصال را بزن.</p></div>
+            <div class="aether-compact-status"><span id="aether-live-dot" class="aether-live-dot"></span><strong id="aether-hero-state">آمادهٔ اتصال</strong><small id="aether-hero-detail">تنظیمات را انتخاب کن.</small></div>
+          </div>
+          <p id="aether-status" class="aether-summary-status" aria-live="polite">آمادهٔ اتصال</p>
+          
+          <fieldset id="aether-fields" class="aether-fields">
+            <div class="aether-simple-section"><div class="aether-title"><h3>پروتکل</h3><small>تنظیم مسیر</small></div>
+              <div class="protocol-grid" role="group" aria-label="پروتکل اتصال">
+                <button type="button" class="protocol-card" data-aether-protocol="auto" aria-pressed="false"><span class="protocol-mark">✦</span><span class="protocol-copy"><b>انتخاب هوشمند</b><small>آزمون مسیر در اینترنت فعلی</small></span><span class="protocol-check">✓</span></button>
+                <button type="button" class="protocol-card" data-aether-protocol="masque" aria-pressed="true"><span class="protocol-mark">M</span><span class="protocol-copy"><b dir="ltr">MASQUE</b><small>پیشنهادی</small></span><span class="protocol-check">✓</span></button>
+                <button type="button" class="protocol-card" data-aether-protocol="wireguard" aria-pressed="false"><span class="protocol-mark">W</span><span class="protocol-copy"><b dir="ltr">WARP</b><small dir="ltr">WireGuard · UDP</small></span><span class="protocol-check">✓</span></button>
+                <button type="button" class="protocol-card" data-aether-protocol="gool" aria-pressed="false"><span class="protocol-mark">C</span><span class="protocol-copy"><b dir="ltr">cool</b><small>آزمایشی · UDP</small></span><span class="protocol-check">✓</span></button>
+                <button type="button" class="protocol-card" data-aether-protocol="mim" aria-pressed="false"><span class="protocol-mark">2</span><span class="protocol-copy"><b dir="ltr">MASQUE in MASQUE</b><small>دو لایه</small></span><span class="protocol-check">✓</span></button>
+              </div><p class="aether-tip" id="aether-protocol-hint">MASQUE از HTTP/2 یا HTTP/3 استفاده می‌کند.</p>
+            </div>
+            <div class="aether-form-grid aether-primary-grid">
+              <label>حالت اتصال<select id="aether-mode"><option value="system">پراکسی سیستم ویندوز</option><option value="proxy">فقط پراکسی محلی</option><option value="tun">تونل سیستم · آزمایشی</option></select><small id="aether-mode-hint">همهٔ برنامه‌ها از پراکسی پیروی نمی‌کنند.</small></label>
+              <label>حمل MASQUE<select id="aether-transport"><option value="auto">خودکار: H2 سپس H3</option><option value="h2">HTTP/2 · TCP</option><option value="h3">HTTP/3 · QUIC</option></select><small id="aether-transport-hint">در حالت خودکار ابتدا H2 امتحان می‌شود.</small></label>
+            </div>
+            <label class="aether-chain-option" for="aether-shiro"><span><b>شیر و خورشید از مسیر اتر</b><small>ابتدا اتر وصل می‌شود؛ سپس سایفون از پراکسی اتر عبور می‌کند. فقط حالت پراکسی سیستم یا محلی پشتیبانی می‌شود؛ TUN در این زنجیره فعال نیست.</small><small>نشت DNS یا UDP و ترافیک برنامه‌هایی که پراکسی را رعایت نمی‌کنند به‌طور کامل مسدود نمی‌شود.</small></span><span class="switch"><input id="aether-shiro" type="checkbox"><span></span></span></label>
+            <details class="aether-fold"><summary>تنظیمات پیشرفته <span>اسکن، استتار و پورت‌ها</span></summary>
+              <div class="aether-form-grid">
+                <label>حالت اسکن<select id="aether-scan"><option value="turbo">Turbo · سریع</option><option value="balanced">Balanced · متعادل</option><option value="thorough">Thorough · عمیق</option><option value="stealth">Stealth · آرام</option><option value="ironclad">Ironclad · آزمون داده</option></select></label>
+                <label>استتار ترافیک<select id="aether-noise"><option value="gfw">GFW</option><option value="auto">پیش‌فرض هسته</option><option value="off">خاموش</option><option value="light">Light</option><option value="firewall">Firewall</option><option value="balanced">Balanced</option><option value="aggressive">Aggressive</option></select></label>
+                <label>نسخهٔ IP دروازه<select id="aether-ip"><option value="dual">خودکار · IPv4 و IPv6</option><option value="v4">فقط IPv4</option><option value="v6">فقط IPv6</option></select><small>تونل آزمایشی فقط دروازهٔ IPv4 دارد.</small></label>
+                <label>دروازهٔ بیرونی<input id="aether-peer" dir="ltr" type="text" autocomplete="off" spellcheck="false" placeholder="خودکار"><small>خالی یعنی انتخاب خودکار؛ فقط محدوده‌های مجاز هسته.</small></label>
+                <label>کارایی هسته<select id="aether-performance"><option value="auto">خودکار</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label>
+                <label>پورت SOCKS5<input id="aether-socks-port" dir="ltr" type="number" min="1024" max="65535" placeholder="Auto"></label>
+                <label>پورت HTTP<input id="aether-http-port" dir="ltr" type="number" min="1024" max="65535" placeholder="Auto"></label>
+                <label>MTU داخلی MASQUE<input id="aether-mtu" dir="ltr" type="number" min="576" max="1500" placeholder="Auto"></label>
+              </div>
+              <div class="aether-toggles"><label><span><b>اتصال مجدد سریع</b><small>استفاده از آخرین دروازهٔ موفق</small></span><span class="switch"><input id="aether-quick" type="checkbox"><span></span></span></label><label><span><b>Fragment برای H2</b><small>تکه‌تکه کردن TLS ClientHello</small></span><span class="switch"><input id="aether-fragment" type="checkbox"><span></span></span></label><label><span><b>QUIC v2</b><small>برای HTTP/3</small></span><span class="switch"><input id="aether-quic" type="checkbox"><span></span></span></label><label><span><b>ECH</b><small>برای MASQUE؛ به پشتیبانی شبکه بستگی دارد</small></span><span class="switch"><input id="aether-ech" type="checkbox"><span></span></span></label></div>
+              <div class="aether-presets"><button type="button" data-aether-preset="default">بازگردانی تنظیمات پیشنهادی</button></div>
+              <div class="aether-save-row"><button type="button" id="aether-save" class="button subtle">ذخیرهٔ تنظیمات</button><span id="aether-save-status" aria-live="polite">هنگام اتصال نیز ذخیره می‌شوند.</span></div>
+            </details>
+          </fieldset>
+          <details class="aether-fold aether-diagnostics"><summary>وضعیت و عیب‌یابی <span>فقط در صورت نیاز</span></summary>
+            <div class="aether-stats"><div><small>مسیر فعال</small><b id="aether-live-protocol" dir="ltr">—</b></div><div><small>پاسخ HTTPS</small><b id="aether-live-ping" dir="ltr">—</b></div><div><small id="aether-udp-label">UDP / DNS</small><b id="aether-live-udp">آزمون نشده</b></div><div><small>دروازهٔ بیرونی</small><b id="aether-live-peer" dir="ltr">—</b></div></div>
+            <div class="aether-local"><span>پراکسی‌های محلی</span><div><small>SOCKS5</small><b id="aether-live-socks" dir="ltr">—</b></div><div><small>HTTP</small><b id="aether-live-http" dir="ltr">—</b></div></div>
+            <div class="aether-diagnostic-actions"><button type="button" id="aether-diagnose" class="button subtle" disabled><span>آزمون دوبارهٔ مسیر</span></button><button type="button" id="aether-copy-diagnostic" class="button subtle">کپی گزارش بدون اطلاعات خصوصی</button></div>
+            <div class="aether-activity"><ol id="aether-events"><li>هنوز اتصالی شروع نشده است.</li></ol></div>
+            <p class="aether-footnote">پراکسی همهٔ برنامه‌ها را پوشش نمی‌دهد و زنجیره مسدودکنندهٔ کامل نشت DNS/UDP نیست. آزمون UDP در زنجیره فقط مربوط به اتر است. TUN آزمایشی است و روی ویندوز واقعی هنوز آزمایش نشده است. زمان HTTPS پینگ ICMP نیست.</p>
+          </details>
+        </div>
+      </section>
+        <div class="bottom-grid"><button class="feature-card card feed-feature" data-nav="feed"><span class="feature-icon feed-icon"><svg><use href="#i-feed"/></svg></span><span><b>تلگرام (The Feed)</b><small>کانال‌ها و پیام‌رسان TheFeed</small></span><svg class="feature-arrow"><use href="#i-chevron"/></svg></button><button class="feature-card card" data-nav="settings"><span class="feature-icon gold"><svg><use href="#i-settings"/></svg></span><span><b>همه‌چیز تحت کنترل تو</b><small>تنظیمات کاربردی برنامه</small></span><svg class="feature-arrow"><use href="#i-chevron"/></svg></button></div>
         <p class="safety-note"><svg><use href="#i-info"/></svg><span id="safety-note-text">سایفون از پراکسی سیستم استفاده می‌کند؛ همهٔ برنامه‌ها لزوماً از آن پیروی نمی‌کنند.</span></p>
       </section>
       <section class="page" data-page="feed">
@@ -91,32 +172,91 @@
         </div>
       </section>
       <section class="page" data-page="configs">
-        <div class="config-intro card"><div><span class="tiny-label">THEFEED MIRROR · GOOGLE</span><h2>کانفیگ و زنجیره</h2><p>۴۰۰ کانال عمومی تلگرام به‌ترتیب با میرور خود TheFeed از طریق Google دریافت و کانفیگ‌ها با اینترنت فعلی آزمایش می‌شوند.</p></div><div class="config-scan-actions"><button id="config-refresh" class="button primary"><svg><use href="#i-refresh"/></svg><span>پیدا کردن و تست</span></button><button id="config-test-stop" class="button danger hidden">توقف جست‌وجو و تست</button></div></div>
-        <div class="config-warning"><svg><use href="#i-info"/></svg><div><b>سرورهای عمومی متعلق به LML نیستند.</b> آزمون و اتصال، IP تو را برای سرور آشکار می‌کند؛ پراکسی همهٔ برنامه‌ها را پوشش نمی‌دهد.</div></div>
+        <div class="config-intro card"><div><span class="tiny-label">THEFEED MIRROR · GOOGLE</span><h2>کانفیگ و زنجیره</h2><p>۶۰۰ کانال عمومی تلگرام به‌ترتیب با میرور خود TheFeed از طریق Google دریافت و کانفیگ‌ها با اینترنت فعلی آزمایش می‌شوند.</p></div><div class="config-scan-actions"><button id="config-refresh" class="button primary"><svg><use href="#i-refresh"/></svg><span>پیدا کردن و تست</span></button><button id="config-test-stop" class="button danger hidden">توقف جست‌وجو و تست</button></div></div>
+        <div class="config-warning"><svg><use href="#i-info"/></svg><div><b>سرورهای عمومی متعلق به LML VPN نیستند.</b> آزمون و اتصال، IP تو را برای سرور آشکار می‌کند؛ پراکسی همهٔ برنامه‌ها را پوشش نمی‌دهد.</div></div>
+
         <div class="config-layout">
-          <div class="config-list-card card"><div class="config-toolbar"><div><span class="tiny-label">CHANNEL CONFIGURATIONS</span><h3>فهرست کانفیگ‌ها</h3></div><span id="config-count" class="config-count">۰ مورد</span></div><p id="config-sources-note">منبع: میرور TheFeed از طریق Google · فقط کانفیگ‌هایی با آزمون موفق نمایش داده می‌شوند.</p><div class="config-filters"><label>منبع<select id="config-source-filter" disabled><option value="Google">Google</option></select></label><label>پروتکل<select id="config-protocol-filter"><option value="">همهٔ پروتکل‌ها</option><option>VLESS</option><option>VMESS</option><option>TROJAN</option><option>SS</option></select></label><label>ترتیب<select id="config-sort"><option value="latency" selected>کمترین پینگ</option><option value="default">ترتیب دریافت</option></select></label></div><div class="config-inline-actions"><button id="config-test-selected" class="button subtle">پینگ انتخاب‌شده</button><button id="config-test-all" class="button subtle">پینگ همه</button><button id="config-remove-failed" class="button danger">حذف ناموفق‌ها</button><button id="config-restore" class="button subtle hidden">بازگردانی حذف‌شده‌ها</button></div><p id="config-progress" class="config-foot">پینگ، زمان درخواست HTTPS از مسیر کانفیگ روی اینترنت فعلی تو است؛ نه ICMP.</p><p id="config-note" class="config-note" aria-live="polite">برای پیدا کردن کانفیگ، دکمهٔ «پیدا کردن و تست» را بزنید.</p><div id="config-list" class="config-list" aria-live="polite"></div><div class="config-pages" aria-label="صفحه‌بندی کانفیگ‌ها"><button type="button" id="config-prev" class="button subtle">قبلی</button><span id="config-page" aria-live="polite">صفحهٔ ۱ از ۱</span><button type="button" id="config-next" class="button subtle">بعدی</button></div></div>
+          <div class="config-list-card card"><div class="config-toolbar"><div><span class="tiny-label">CHANNEL CONFIGURATIONS</span><h3>فهرست کانفیگ‌ها</h3></div><span id="config-count" class="config-count">۰ مورد</span></div><p id="config-sources-note">نتیجهٔ جست‌وجو موقت است؛ با ستاره ذخیره می‌شود.</p><div class="config-filters"><label>منبع<select id="config-source-filter"><option value="">همه</option><option value="starred">ستاره‌دار</option><option value="Google">Google</option></select></label><label>کشور تقریبی<select id="config-country-filter"><option value="">همهٔ کشورها</option><option value="unknown">نامشخص</option></select></label><label>پروتکل<select id="config-protocol-filter"><option value="">همهٔ پروتکل‌ها</option><option>VLESS</option><option>VMESS</option><option>TROJAN</option><option>SS</option></select></label><label>ترتیب<select id="config-sort"><option value="latency" selected>کمترین پینگ</option><option value="default">ترتیب دریافت</option></select></label></div><div class="config-inline-actions"><button id="config-test-selected" class="button subtle">پینگ انتخاب‌شده</button><button id="config-test-all" class="button subtle">پینگ همه</button><button id="config-remove-failed" class="button danger">حذف موارد موقت ناموفق</button><button id="config-clear-all" class="button danger">حذف کانفیگ‌های عادی</button><button id="config-restore" class="button subtle hidden">بازگردانی حذف‌شده‌ها</button></div><p id="config-progress" class="config-foot">پینگ، زمان درخواست HTTPS از مسیر کانفیگ روی اینترنت فعلی تو است؛ نه ICMP.</p><p class="config-foot">کشور، برآورد IP ورودی آزموده‌شده یا برچسب منتشرکننده است و محل خروجی را تضمین نمی‌کند.</p><p id="config-note" class="config-note" aria-live="polite">برای پیدا کردن کانفیگ، دکمهٔ «پیدا کردن و تست» را بزنید.</p><div id="config-list" class="config-list" aria-live="polite"></div><div class="config-pages" aria-label="صفحه‌بندی کانفیگ‌ها"><button type="button" id="config-prev" class="button subtle">قبلی</button><span id="config-page" aria-live="polite">صفحهٔ ۱ از ۱</span><button type="button" id="config-next" class="button subtle">بعدی</button></div></div>
           <div class="config-side">
             <div class="config-connect-card card"><span class="tiny-label">SELECT YOUR PATH</span><h3>حالت اتصال</h3><label class="form-label">مسیر<select id="config-mode"><option value="direct">فقط کانفیگ</option><option value="psiphon-via-xray">سایفون از مسیر کانفیگ</option><option value="xray-via-psiphon">کانفیگ از مسیر سایفون</option></select></label><p id="config-mode-hint" class="config-foot">ترافیک برنامه فقط از کانفیگ انتخاب‌شده عبور می‌کند.</p><div id="config-selected" class="config-selected">هنوز کانفیگی انتخاب نشده است.</div><p id="config-state">آمادهٔ انتخاب کانفیگ</p><button id="config-connect" class="button primary config-connect" disabled>اتصال</button><p class="config-foot">VLESS، VMess، Trojan و Shadowsocks در ترکیب‌های پشتیبانی‌شده.</p></div>
-            <div class="config-import card"><span class="tiny-label">THEFEED MIRROR · GOOGLE</span><h3>دریافت از میرور TheFeed</h3><p>خود TheFeed پیام‌های کانال عمومی را از مسیر Google Translate دریافت می‌کند؛ گوگل صاحب یا تأییدکنندهٔ کانفیگ‌ها نیست.</p><p class="config-foot">Google نام کانال و IP شبکهٔ شما را می‌بیند؛ دسترسی به میرور و سرور کانفیگ به شبکه بستگی دارد. بررسی ۴۰۰ کانال به زمان و اینترنت نیاز دارد.</p></div>
+            <div class="config-import card"><span class="tiny-label">THEFEED MIRROR · GOOGLE</span><h3>دریافت از میرور TheFeed</h3><p>خود TheFeed پیام‌های کانال عمومی را از مسیر Google Translate دریافت می‌کند؛ گوگل صاحب یا تأییدکنندهٔ کانفیگ‌ها نیست.</p><p class="config-foot">Google نام کانال و IP شبکهٔ شما را می‌بیند؛ دسترسی به میرور و سرور کانفیگ به شبکه بستگی دارد. بررسی ۶۰۰ کانال به زمان و اینترنت نیاز دارد.</p></div>
             <details class="config-import config-routing card"><summary><span class="tiny-label">ROUTING</span><h3>مسیریابی پیشرفته</h3></summary><label class="form-label">پیش‌تنظیم<select id="routing-preset"><option value="global">همه از پراکسی</option><option value="iran-bypass">ایران مستقیم، بقیه پراکسی</option><option value="china-bypass">چین مستقیم، بقیه پراکسی</option><option value="china-proxy-listed">دامنه‌های فهرست خارجی پراکسی، بقیه مستقیم</option><option value="russia-bypass">روسیه مستقیم، بقیه پراکسی</option></select></label><label class="form-label">قانون دلخواه مسیریابی<textarea id="routing-custom" dir="ltr" rows="3" placeholder="direct domain example.ir&#10;block ip 192.0.2.0/24"></textarea></label><button class="button subtle" id="routing-save">ذخیرهٔ مسیریابی</button><p class="config-foot">مسیر مستقیم از پراکسی عبور نمی‌کند. قوانین در مسیر «سایفون از کانفیگ» اعمال نمی‌شوند.</p></details>
           </div>
         </div>
       </section>
-      <section class="page" data-page="engines">
-        <div class="page-title-row"><div><span class="tiny-label">INDEPENDENT ENGINES</span><h2>آی‌پی شیر و خورشید</h2><p>دو موتور مستقل، جدا از بخش کانفیگ و زنجیره.</p></div><div class="page-title-icon"><svg><use href="#i-grid"/></svg></div></div>
-        <div class="engine-detail-grid">
-          <div class="detail-card card"><div class="detail-head"><span class="detail-logo"><img src="assets/lml-icon.png" alt=""></span><div><h3>شیر و خورشید</h3><span dir="ltr">Psiphon</span></div><span class="detail-badge">CDN / SNI</span></div><p>آدرس‌های سفارشی به عنوان کاندیدای لبهٔ CDN و نام SNI به موتور داده می‌شوند.</p><div class="detail-actions"><button class="button subtle" data-engine="shiro">انتخاب موتور</button></div></div>
-          <div class="detail-card card"><div class="detail-head"><span class="detail-logo lantern-logo"><svg><use href="#i-lantern"/></svg></span><div><h3>لنترن</h3><span dir="ltr">Lantern</span></div><span class="detail-badge">RADIANCE</span></div><p class="win-only">هستهٔ Radiance نسخهٔ بتا به صورت سرویس داخلی همراه LML نصب می‌شود؛ اجرای برنامهٔ جداگانه لازم نیست.</p><p class="android-only hidden">هستهٔ لنترن در خود برنامه اجرا می‌شود و به نصب برنامهٔ جداگانه نیازی ندارد.</p><div class="detail-actions"><button class="button subtle" data-engine="lantern">انتخاب موتور</button></div></div>
+      <section class="page win-only scanner-page" data-page="scanner">
+        <div class="card lab-picker"><div><span class="tiny-label">SELECT SCANNER</span><h3>انتخاب اسکنر</h3></div><label>موتور اسکن<select id="lab-scanner-engine" aria-label="انتخاب اسکنر"><option value="lml">LML Scan · اسکنر سریع</option><option value="senpai">SenPai Scanner</option></select></label></div>
+        <div id="lab-senpai-view">
+
+        <div id="senpai-credit" class="senpai-credit card hidden" role="status" aria-live="polite">
+          <span class="senpai-credit-mark">✦</span><div><strong dir="ltr">SenPai Scanner</strong><small>پروژهٔ اصلی MatinSenPai</small></div>
+          <button type="button" data-link="creditSenpai" dir="ltr">github.com/MatinSenPai/SenPaiScanner ↗</button>
         </div>
-        <div class="settings-card card"><div class="block-head"><span class="block-icon"><svg><use href="#i-spark"/></svg></span><div><h3>تنظیمات شیر و خورشید</h3><p>تغییرات از اتصال بعدی اعمال می‌شوند.</p></div></div><div class="form-grid"><label>آدرس IP یا CIDR لبهٔ CDN<textarea id="cdn-ips" dir="ltr" rows="3" placeholder="IP / CIDR"></textarea><small>فقط IP هم کافی است و نیازی به وارد کردن دامنه نیست. چند آدرس را با کاما یا خط جدید جدا کن. این IP کاندیدای CDN است، نه سرور مستقل.</small></label></div><button class="button primary" id="save-engine">ذخیره تنظیمات <svg><use href="#i-check"/></svg></button></div>
+        <div class="scanner-intro card"><div><span class="tiny-label">POWERED BY SENPAI SCANNER</span><h2 dir="ltr">SenPai Scanner</h2><p>اسکنر واقعی SenPai؛ نتیجه‌ها فقط پس از درخواست تو تولید می‌شوند.</p></div><span class="scanner-orb" aria-hidden="true">⌁</span></div>
+        <div class="scanner-notice"><svg><use href="#i-info"/></svg><div><b>نتیجهٔ اسکن تضمین اتصال نیست.</b> سنجش اولیه و آزمون سرعت مستقیم SenPai گواهی TLS را تأیید نمی‌کنند؛ IPهای پاسخ‌گو فقط کاندیدای CDN هستند و باید با شیر و خورشید روی شبکهٔ خودت آزموده شوند. اسکن مستقیماً به IPها درخواست می‌فرستد و ممکن است پراکسی سیستم را دور بزند.</div></div>
+        <div class="scanner-layout">
+          <div class="scanner-settings card">
+            <div class="scanner-title"><div><span class="tiny-label">SCAN SETTINGS</span><h3>تنظیمات اسکن</h3></div><svg><use href="#i-settings"/></svg></div>
+            <div class="scanner-form-grid">
+              <label>تعداد IP تصادفی<input id="senpai-count" type="number" min="1" max="20000" value="1000" list="senpai-counts" inputmode="numeric"><datalist id="senpai-counts"><option value="1000"><option value="5000"><option value="20000"></datalist><small>وقتی فهرست IP خالی است.</small></label>
+              <label>تعداد هم‌زمان<input id="senpai-workers" type="number" min="1" max="200" value="50" list="senpai-worker-presets" inputmode="numeric"><datalist id="senpai-worker-presets"><option value="50"><option value="100"><option value="200"></datalist><small>هم‌زمانی بیشتر فشار بیشتری به شبکه وارد می‌کند.</small></label>
+              <label>زمان انتظار هر تلاش (ثانیه)<input id="senpai-timeout" type="number" min="1" max="60" value="5" list="senpai-timeouts" inputmode="numeric"><datalist id="senpai-timeouts"><option value="2"><option value="3"><option value="5"></datalist></label>
+              <label>پورت‌ها<input id="senpai-ports" type="text" dir="ltr" value="443" placeholder="443,8443,2053" autocomplete="off"><small>حداکثر شش پورت متفاوت، با کاما جدا شوند.</small></label>
+            </div>
+            <label class="scanner-wide">IP، CIDR، بازه یا دامنه<textarea id="senpai-targets" dir="ltr" rows="4" placeholder="خالی = نمونهٔ تصادفی Cloudflare" autocomplete="off" spellcheck="false"></textarea><small>یا فایل متنی/CSV انتخاب کن؛ فقط IP عمومی، حداکثر ۲۰٬۰۰۰ آدرس و ۳۲ دامنه. پسوند پورت هر هدف نادیده گرفته می‌شود؛ از کادر پورت‌ها استفاده کن. اسکن همسایه برای نمونهٔ تصادفی است.</small></label>
+            <label class="scanner-file">خواندن فهرست IP از فایل <input id="senpai-file" type="file" accept=".txt,.csv,text/plain,text/csv"></label>
+            <div class="scanner-toggles">
+              <label><input id="senpai-gentle" type="checkbox"> حالت آرام (Gentle)</label>
+              <label><input id="senpai-antidpi" type="checkbox" checked> Anti-DPI</label>
+              <label><input id="senpai-ws" type="checkbox" checked> الزام WebSocket</label>
+              <label><input id="senpai-neighbors" type="checkbox"> اسکن همسایه‌ها</label>
+              <label><input id="senpai-direct-only" type="checkbox"> رد سنجش اولیه و آزمون مستقیم فهرست IP</label>
+            </div>
+            <details class="scanner-extra"><summary>تنظیمات اصلی Anti-DPI</summary><p>پروفایل اصلی SenPai: فقط ماسک fragment؛ ALPN و cipher در حد پشتیبانی Go اثر دارند. Fingerprint در آزمون IP مستقیم اثری ندارد.</p>
+              <label class="scanner-wide">Finalmask<textarea id="senpai-mask" dir="ltr" rows="4" spellcheck="false"></textarea></label>
+              <div class="scanner-form-grid"><label>Fingerprint<input id="senpai-fingerprint" type="text" dir="ltr" autocomplete="off"></label><label>ALPN<input id="senpai-alpn" type="text" dir="ltr" autocomplete="off"></label></div>
+              <label class="scanner-wide">Cipher suites<textarea id="senpai-ciphers" dir="ltr" rows="3" spellcheck="false"></textarea></label>
+              <button type="button" id="senpai-defaults" class="button subtle">بازگرداندن مقادیر پیشنهادی</button>
+            </details>
+            <details class="scanner-extra"><summary>تنظیمات آزمون سرعت مستقیم IP</summary><p>نمونهٔ دانلود مستقیم از Cloudflare است؛ نه کانفیگ می‌سازد و نه موفقیت VPN را ثابت می‌کند. حداقل سرعت و اندازهٔ نمونه اختیاری‌اند.</p>
+              <div class="scanner-form-grid"><label>تعداد IP برتر برای آزمون<input id="senpai-top" type="number" min="0" max="20000" value="20"><small>صفر یعنی همهٔ نتیجه‌ها.</small></label><label>حداقل سرعت دانلود (Mbps)<input id="senpai-speed" type="number" min="0" max="1000" value="0" step="0.1"></label><label>اندازهٔ نمونهٔ دانلود (KB)<input id="senpai-size" type="number" min="128" max="10240" value="512" list="senpai-sizes"><datalist id="senpai-sizes"><option value="128"><option value="512"><option value="1024"><option value="5120"></datalist><small>مقدار دلخواه تا ۱۰ MB.</small></label></div>
+              <small>در حالت «رد سنجش اولیه»، همهٔ IPهای فهرست مستقیم آزموده می‌شوند. آزمون آپلود و URL سفارشی بخش تونل پروژهٔ اصلی در این نسخه وجود ندارند.</small>
+            </details>
+            <div class="scanner-actions"><button type="button" id="senpai-start" class="button primary">شروع اسکن</button><button type="button" id="senpai-stop" class="button danger hidden">توقف</button><button type="button" id="senpai-speed-test" class="button subtle" disabled>آزمون سرعت IPهای برتر</button><button type="button" id="senpai-resume" class="button subtle" disabled>ادامهٔ اسکن متوقف‌شده</button><button type="button" id="senpai-discard" class="button subtle" disabled>حذف وضعیت ادامه</button></div><small>ادامهٔ اسکن فقط IPها و وضعیت پیشرفت را محلی نگه می‌دارد؛ شروع اسکن تازه وضعیت قبلی را جایگزین می‌کند.</small>
+          </div>
+          <div class="scanner-results card">
+            <div class="scanner-title"><div><span class="tiny-label">LIVE RESULTS</span><h3>نتیجه‌های پاسخ‌گو</h3></div><span id="senpai-count-label" class="config-count">۰ مورد</span></div>
+            <p id="senpai-status" class="scanner-status" aria-live="polite">برای شروع، تنظیمات را انتخاب کن.</p>
+            <progress id="senpai-progress-bar" class="scanner-progress" max="100" value="0" aria-label="پیشرفت اسکن"></progress><small id="senpai-progress">هنوز اسکن شروع نشده است.</small>
+            <div class="scanner-result-actions"><button type="button" id="senpai-apply-best" class="button subtle" disabled>افزودن ۱۰ IP برتر به پروفایل تمیز</button><button type="button" id="senpai-copy-top" class="button subtle" disabled>کپی ۲۰ IP برتر</button><button type="button" id="senpai-copy-all" class="button subtle" disabled>کپی همه</button><button type="button" id="senpai-save" class="button subtle" disabled>ذخیرهٔ فایل TXT</button></div>
+            <div class="scanner-filter"><input id="senpai-search" type="search" dir="ltr" placeholder="IP / COLO"><select id="senpai-sort" aria-label="مرتب‌سازی IP"><option value="latency">کمترین تأخیر</option><option value="loss">کمترین افت</option><option value="jitter">کمترین نوسان</option><option value="colo">مرکز داده</option><option value="speed">بیشترین سرعت مستقیم</option></select></div>
+            <div id="senpai-results-list" class="scanner-list" aria-live="polite"><p>هنوز نتیجه‌ای وجود ندارد.</p></div>
+            <div class="scanner-pages"><button type="button" id="senpai-prev" class="button subtle">قبلی</button><span id="senpai-page">صفحهٔ ۱ از ۱</span><button type="button" id="senpai-next" class="button subtle">بعدی</button></div>
+            <p class="scanner-foot">افزودن، IPهای موجود را پاک نمی‌کند؛ قبل از تغییر باید اتصال فعال قطع باشد. در هر صفحه حداکثر ۱۰۰ نتیجه و در مجموع حداکثر ۲۰٬۰۰۰ نتیجه نگهداری می‌شود.</p>
+            <button type="button" class="scanner-source-link" data-link="creditSenpai" dir="ltr">SenPai Scanner · github.com/MatinSenPai/SenPaiScanner ↗</button>
+          </div>
+        </div>
+        </div>
+        <div id="lab-lml-view" class="hidden">
+          <div class="scanner-intro card"><div><span class="tiny-label">INDEPENDENT SCANNER</span><h2 id="lab-scanner-title" dir="ltr">LML Scan</h2><p id="lab-scanner-description">اسکنر بومی برنامه: تا رسیدن به تعداد درخواستی نتیجهٔ سالم ادامه می‌دهد، گواهی HTTPS را خودش بررسی می‌کند و پرچم کشور هر IP را نشان می‌دهد.</p></div><span class="scanner-orb">⌁</span></div>
+          <div class="scanner-notice"><svg><use href="#i-info"/></svg><div>اسکن مستقیماً به IPها وصل می‌شود و ممکن است پراکسی سیستم را دور بزند. پاسخ CDN الزاماً به معنی کارکرد VPN نیست. WARP و CDN قابل جایگزینی نیستند.</div></div>
+          <div class="scanner-layout"><div class="scanner-settings card">
+            <div class="scanner-title"><div><span class="tiny-label">SCAN SETTINGS</span><h3>تنظیمات</h3></div></div>
+            <div class="scanner-form-grid"><label>تعداد نتیجهٔ دلخواه<input id="lab-count" type="number" min="1" max="1000" value="100"><small>اسکنر تا رسیدن به همین تعداد نتیجهٔ سالم ادامه می‌دهد. برای WARP حداکثر ۱۰ نمونه در هر بازه.</small></label><label>هم‌زمانی<input id="lab-workers" type="number" min="1" max="64" value="10"><small>پیشنهاد ۱۰ هم‌زمانی؛ برای سرعت بیشتر بالا ببر.</small></label><label>زمان انتظار (ثانیه)<input id="lab-timeout" type="number" min="1" max="15" value="3"></label></div>
+            <label class="scanner-wide" id="lab-domain-label">دامنهٔ Cloudflare برای آزمون HTTPS<input id="lab-domain" type="text" value="www.cloudflare.com" dir="ltr" autocomplete="off"><small>گواهی دامنه و پاسخ واقعی HTTPS جداگانه بررسی می‌شوند.</small></label>
+            <label class="scanner-wide">فهرست IPv4 عمومی، اختیاری<textarea id="lab-targets" dir="ltr" rows="4" placeholder="104.16.0.1&#10;172.64.1.1" spellcheck="false">104.16.0.0/22&#10;172.64.0.0/22&#10;162.158.0.0/22&#10;104.24.0.0/22&#10;188.114.96.0/22&#10;198.41.128.0/22</textarea><small>خالی: نمونهٔ تصادفی CDN انتخاب می‌شود. حداکثر ۱۰٬۰۰۰ آدرس در یک بازه.</small></label>
+            
+            
+            <div class="scanner-actions"><button id="lab-start" type="button" class="button primary">شروع اسکن</button><button id="lab-stop" type="button" class="button danger hidden">توقف</button></div>
+          </div><div class="scanner-results card"><div class="scanner-title"><div><span class="tiny-label">VERIFIED RESULTS</span><h3>نتیجه‌های آزموده‌شده</h3></div><span id="lab-count-label" class="config-count">۰ مورد</span></div><p id="lab-status" class="scanner-status" aria-live="polite">اسکنر را انتخاب کن.</p><p id="lab-progress" class="config-foot"></p><div class="scanner-result-actions"><button id="lab-copy-all" type="button" class="button subtle" disabled>کپی همه</button><button id="lab-apply" type="button" class="button subtle" disabled>افزودن ۱۰ IP برتر به پروفایل تمیز</button><button id="lab-cache" type="button" class="button subtle">کش آخرین اسکن</button><button id="lab-profile-clear" type="button" class="button subtle">پاک کردن پروفایل تمیز</button></div><div id="lab-results-list" class="lab-list" aria-live="polite"></div><p class="config-foot">برای CDN، پینگ زمان HTTPS مستقل است و COLO مرکز داده است، نه کشور خروجی؛ پرچم کنار هر نتیجه کشور همان IP است. برای WARP، پینگ داخل تونل سنجیده می‌شود؛ IPهای WARP به پروفایل تمیز اضافه نمی‌شوند.</p><p id="lab-source-link" class="scanner-source-link">LML Scan · اسکنر بومی برنامه</p></div></div>
+        </div><!-- original SenPai view -->
       </section>
       <section class="page" data-page="settings">
         <div class="page-title-row"><div><span class="tiny-label">MAKE IT YOURS</span><h2>تنظیمات</h2><p>برنامه رو مطابق سلیقه‌ات تنظیم کن.</p></div><div class="page-title-icon"><svg><use href="#i-settings"/></svg></div></div>
-        <div class="settings-card card win-only"><div class="block-head"><span class="block-icon"><svg><use href="#i-settings"/></svg></span><div><h3>تنظیمات عمومی</h3><p>گزینه‌های واقعی این نسخه</p></div></div><div class="setting-row"><div><b>اجرای برنامه با روشن شدن دستگاه</b><p>برنامه باز می‌شود؛ اتصال خودکار انجام نمی‌شود.</p></div><label class="switch"><input id="auto-start" type="checkbox"><span></span></label></div><div class="setting-row"><div><b>پراکسی خودکار سیستم برای سایفون و کانفیگ‌ها</b><p>تنظیم قبلی هنگام قطع اتصال بازگردانده می‌شود.</p></div><label class="switch"><input id="system-proxy" type="checkbox"><span></span></label></div><button class="button primary" id="save-general">ذخیره تنظیمات <svg><use href="#i-check"/></svg></button></div>
-        <div class="settings-card card android-only hidden"><div class="block-head"><span class="block-icon"><svg><use href="#i-settings"/></svg></span><div><h3>تنظیمات اتصال</h3><p>IP و SNI شیر و خورشید را در بخش موتورهای اتصال تغییر بده.</p></div></div><button class="button subtle" data-nav="engines">رفتن به تنظیمات اتصال</button></div>
+        <div class="settings-card card win-only"><div class="block-head"><span class="block-icon"><svg><use href="#i-settings"/></svg></span><div><h3>تنظیمات عمومی</h3><p>گزینه‌های واقعی این نسخه</p></div></div><div class="setting-row"><div><b>اجرای برنامه با روشن شدن دستگاه</b><p>برنامه هنگام ورود به ویندوز باز می‌شود.</p></div><label class="switch"><input id="auto-start" type="checkbox"><span></span></label></div><div class="setting-row"><div><b>اتصال خودکار پس از ورود به ویندوز</b><p>مسیر انتخاب‌شده با اجرای خودکار برنامه وصل می‌شود؛ آرگو باید دستی وصل شود.</p></div><label class="switch"><input id="auto-connect" type="checkbox"><span></span></label></div><div class="setting-row"><div><b>سرعت شبکه در ناحیهٔ اعلان</b><p>سرعت شبکه با نگه‌داشتن نشانگر روی آیکن اعلان دیده می‌شود؛ نه فقط ترافیک VPN. با بستن پنجره، برنامه در اعلان‌ها می‌ماند.</p></div><label class="switch"><input id="speed-tray" type="checkbox"><span></span></label></div><div class="setting-row"><div><b>پوستهٔ برنامه</b><p>حالت روشن یا تاریک</p></div><select id="theme-select" aria-label="پوستهٔ برنامه"><option value="light">روشن</option><option value="dark">تاریک</option></select></div><div class="setting-row"><div><b>پراکسی خودکار سیستم برای سایفون، آرگو و کانفیگ‌ها</b><p>تنظیم قبلی هنگام قطع اتصال بازگردانده می‌شود.</p></div><label class="switch"><input id="system-proxy" type="checkbox"><span></span></label></div><button class="button primary" id="save-general">ذخیره تنظیمات <svg><use href="#i-check"/></svg></button></div>
       </section>
       <section class="page" data-page="credits">
-        <p class="credits-note">ما از پروژه‌های زیر در ساخت برنامه استفاده کرده‌ایم؛ این پروژه‌ها به ما کمکی نکرده‌اند و ارتباط یا تأییدی از طرف آن‌ها وجود ندارد.</p>
+        <p class="credits-note">با سپاس از سازندگان پروژه‌های متن‌باز؛ ما از این پروژه‌ها در ساخت برنامه استفاده کرده‌ایم.</p>
         <div class="credits-grid">
           <button class="credit-project" data-link="creditElectron" aria-label="صفحهٔ Electron"><span class="credit-project-mark" aria-hidden="true">✦</span><span class="credit-project-text"><strong dir="ltr">Electron</strong></span></button>
           <button class="credit-project" data-link="creditNode" aria-label="صفحهٔ Node.js"><span class="credit-project-mark" aria-hidden="true">✦</span><span class="credit-project-text"><strong dir="ltr">Node.js</strong></span></button>
@@ -126,14 +266,35 @@
           <button class="credit-project" data-link="creditPsiphon" aria-label="صفحهٔ Psiphon"><span class="credit-project-mark" aria-hidden="true">✦</span><span class="credit-project-text"><strong dir="ltr">Psiphon</strong></span></button>
           <button class="credit-project" data-link="creditLantern" aria-label="صفحهٔ Lantern"><span class="credit-project-mark" aria-hidden="true">✦</span><span class="credit-project-text"><strong dir="ltr">Lantern</strong></span></button>
           <button class="credit-project" data-link="creditRadiance" aria-label="صفحهٔ Radiance"><span class="credit-project-mark" aria-hidden="true">✦</span><span class="credit-project-text"><strong dir="ltr">Radiance</strong></span></button>
+          <button class="credit-project" data-link="creditAether" aria-label="صفحهٔ Aether Core"><span class="credit-project-mark" aria-hidden="true">✦</span><span class="credit-project-text"><strong dir="ltr">Aether Core · CluvexStudio</strong></span></button>
+          <button class="credit-project" data-link="creditTor" aria-label="صفحهٔ Tor Project"><span class="credit-project-mark" aria-hidden="true">✦</span><span class="credit-project-text"><strong dir="ltr">Tor Project</strong></span></button>
+          <button class="credit-project" data-link="creditLyrebird" aria-label="صفحهٔ Lyrebird"><span class="credit-project-mark" aria-hidden="true">✦</span><span class="credit-project-text"><strong dir="ltr">Lyrebird · obfs4 / Snowflake</strong></span></button>
+          <button class="credit-project" data-link="creditSnowflake" aria-label="صفحهٔ Snowflake"><span class="credit-project-mark" aria-hidden="true">✦</span><span class="credit-project-text"><strong dir="ltr">Snowflake · Tor Project</strong></span></button>
+          <button class="credit-project" data-link="creditWireguard" aria-label="صفحهٔ WireGuard"><span class="credit-project-mark" aria-hidden="true">✦</span><span class="credit-project-text"><strong dir="ltr">WireGuard</strong></span></button>
+          <button class="credit-project" data-link="creditWarp" aria-label="صفحهٔ Cloudflare WARP"><span class="credit-project-mark" aria-hidden="true">✦</span><span class="credit-project-text"><strong dir="ltr">Cloudflare · WARP service</strong></span></button>
+          <button class="credit-project" data-link="creditSagerNet" aria-label="صفحهٔ sing-box"><span class="credit-project-mark" aria-hidden="true">✦</span><span class="credit-project-text"><strong dir="ltr">sing-box · SagerNet</strong></span></button>
+          <button class="credit-project" data-link="creditSenpai" aria-label="صفحهٔ SenPai Scanner"><span class="credit-project-mark" aria-hidden="true">✦</span><span class="credit-project-text"><strong dir="ltr">SenPai Scanner · MatinSenPai</strong></span></button>
           <button class="credit-project" data-link="creditXray" aria-label="صفحهٔ Xray-core"><span class="credit-project-mark" aria-hidden="true">✦</span><span class="credit-project-text"><strong dir="ltr">Xray-core</strong></span></button>
+          <button class="credit-project" data-link="creditXrayfork" aria-label="صفحهٔ فورک Xray"><span class="credit-project-mark" aria-hidden="true">✦</span><span class="credit-project-text"><strong dir="ltr">Xray fork · CluvexStudio</strong></span></button>
+          <button class="credit-project" data-link="creditCronet" aria-label="صفحهٔ Cronet Go"><span class="credit-project-mark" aria-hidden="true">✦</span><span class="credit-project-text"><strong dir="ltr">Cronet Go · SagerNet</strong></span></button>
+          <button class="credit-project" data-link="creditNaive" aria-label="صفحهٔ NaiveProxy"><span class="credit-project-mark" aria-hidden="true">✦</span><span class="credit-project-text"><strong dir="ltr">NaïveProxy</strong></span></button>
+          <button class="credit-project" data-link="creditMehron" aria-label="صفحهٔ داده‌های MehrON"><span class="credit-project-mark" aria-hidden="true">✦</span><span class="credit-project-text"><strong dir="ltr">MehrON · bootstrap data</strong></span></button>
           <button class="credit-project" data-link="creditZedsecure" aria-label="صفحهٔ ZedSecure"><span class="credit-project-mark" aria-hidden="true">✦</span><span class="credit-project-text"><strong dir="ltr">ZedSecure</strong></span></button>
           <button class="credit-project" data-link="creditWintun" aria-label="صفحهٔ Wintun / WireGuard"><span class="credit-project-mark" aria-hidden="true">✦</span><span class="credit-project-text"><strong dir="ltr">Wintun / WireGuard</strong></span></button>
           <button class="credit-project" data-link="creditGeoip" aria-label="صفحهٔ v2fly / GeoIP"><span class="credit-project-mark" aria-hidden="true">✦</span><span class="credit-project-text"><strong dir="ltr">v2fly / GeoIP</strong></span></button>
           <button class="credit-project" data-link="creditGeosite" aria-label="صفحهٔ v2fly / domain-list-community"><span class="credit-project-mark" aria-hidden="true">✦</span><span class="credit-project-text"><strong dir="ltr">v2fly / domain-list-community</strong></span></button>
           <button class="credit-project" data-link="creditVazirmatn" aria-label="صفحهٔ Vazirmatn"><span class="credit-project-mark" aria-hidden="true">✦</span><span class="credit-project-text"><strong dir="ltr">Vazirmatn</strong></span></button>
           <button class="credit-project" data-link="creditFlags" aria-label="صفحهٔ flag-icons"><span class="credit-project-mark" aria-hidden="true">✦</span><span class="credit-project-text"><strong dir="ltr">flag-icons</strong></span></button>
+
+          
+
+
           <button class="credit-project" data-link="creditGo" aria-label="صفحهٔ Go"><span class="credit-project-mark" aria-hidden="true">✦</span><span class="credit-project-text"><strong dir="ltr">Go</strong></span></button>
+
+
+
+          
+
         </div>
         <div class="credits-actions"><button class="button subtle" id="open-notices">مجوزها</button></div>
       </section>

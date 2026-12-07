@@ -7,5 +7,7 @@ contextBridge.exposeInMainWorld('lml', Object.freeze({
   window: action => ipcRenderer.send('lml:window', action),
   onFeedStatus:callback=>subscribe('feed:status',callback),
   onConfigs:callback=>subscribe('configs:updated',callback),
-  onConfigProgress:callback=>subscribe('configs:progress',callback)
+  onConfigProgress:callback=>subscribe('configs:progress',callback),
+  onSenpai:callback=>subscribe('senpai:updated',callback),
+  onFastScanner:callback=>subscribe('scanner-fast:updated',callback),
 }));

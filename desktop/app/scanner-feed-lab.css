@@ -1,0 +1,29 @@
+/* Additional scanner and Telegram-proxy surfaces, using the existing theme. */
+.lab-picker { padding:18px 22px; margin-bottom:16px; display:flex; align-items:center; justify-content:space-between; gap:20px; }
+.lab-picker h3 { margin:5px 0 0; }
+.lab-picker label,.lab-filter label { display:flex; flex-direction:column; gap:7px; font-size:12px; font-weight:700; }
+.lab-picker select { min-width:245px; }
+.lab-picker select,.lab-filter select { border:1px solid var(--line,#dededb); border-radius:12px; padding:10px 12px; background:var(--card,#fff); color:inherit; font:inherit; }
+.lab-results { padding:22px; margin-top:18px; }
+.lab-filter { display:flex; gap:14px; flex-wrap:wrap; margin:14px 0; }
+.lab-filter select { min-width:165px; }
+.lab-list { display:flex; flex-direction:column; gap:8px; max-height:620px; overflow:auto; margin:16px 0; }
+.lab-row { display:flex; align-items:center; gap:12px; padding:13px 14px; border:1px solid var(--line,#e5e5e1); border-radius:15px; background:rgba(128,128,128,.035); }
+.lab-details { flex:1; min-width:0; display:flex; flex-direction:column; gap:5px; text-align:left; overflow-wrap:anywhere; }
+.lab-details strong { font-size:13px; }
+.lab-details small,.lab-empty { color:var(--muted,#858585); font-size:11px; }
+.lab-place { max-width:110px; font-size:11px; color:var(--muted,#858585); }
+.lab-ping { white-space:nowrap; font-size:13px; font-weight:700; color:#22875a; }
+.lab-row-actions { display:flex; gap:6px; }
+.lab-row-actions .button { padding:8px 12px; font-size:11px; white-space:nowrap; }
+#lab-warp-controls { margin:14px 0; }
+#lab-warp-controls .button { margin-top:8px; }
+#lab-lml-view .scanner-wide input,#lab-lml-view .scanner-wide select { width:100%; }
+@media (max-width:1050px) { .lab-picker { align-items:stretch; flex-direction:column; } .lab-picker select { width:100%; } .lab-row { flex-wrap:wrap; } .lab-place { max-width:none; } }
+
+#lab-lml-view .scanner-wide input,#lab-lml-view .scanner-wide select { border:1px solid #d7e4d7; border-radius:8px; background:#fafdf9; color:#304e3a; padding:9px 10px; min-width:0; }
+html[data-theme="dark"] #lab-lml-view .scanner-wide input,html[data-theme="dark"] #lab-lml-view .scanner-wide select { background:#0d1a20; border-color:#526b5f; color:#f4faf4; }
+html[data-theme="dark"] .lab-row { background:#192d29; border-color:#476154; color:#edf4ed; }
+html[data-theme="dark"] .lab-ping { color:#a5dbb5; }
+
+

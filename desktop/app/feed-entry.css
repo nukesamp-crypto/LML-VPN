@@ -23,5 +23,7 @@
 .config-pages{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:12px;color:#7b8f80;font-size:10px}
 .config-pages .button{padding:7px 12px;font-size:10px}
 .nav-coming{opacity:.62;cursor:not-allowed}.nav-coming:hover{background:transparent;color:inherit}.nav-coming small{margin-right:auto;white-space:nowrap;font-size:9px;color:#ad9364}
-.credits-note{color:#7d9082;font-size:12px;line-height:1.9;margin:0 0 18px;padding:12px 15px;border:1px solid #e4ece2;border-radius:12px;background:#f8fbf6}
+.credits-note{color:#3b5b48;font-size:12px;line-height:1.9;margin:0 0 18px;padding:12px 15px;border:1px solid #e4ece2;border-radius:12px;background:#f8fbf6}
+/* Keep the acknowledgement legible in both desktop and mobile dark themes. */
+html[data-theme="dark"] .credits-note,html.dark .credits-note{color:#d7e6d9;background:#1b2c28;border-color:#40584a}
 @media(max-width:720px){.nav-coming small{margin:0;font-size:8px}.nav-coming{gap:1px}}

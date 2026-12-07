@@ -1,0 +1,13 @@
+# باینری‌ها و آرشیوها برای diff و merge متنی نیستند
+*.exe   binary
+*.dll   binary
+*.apk   binary
+*.png   binary
+*.jpg   binary
+*.ico   binary
+*.woff2 binary
+*.dat   binary
+*.gz    binary
+*.tar.gz binary
+docs/readme/*.png binary
+docs/readme/*.jpg binary

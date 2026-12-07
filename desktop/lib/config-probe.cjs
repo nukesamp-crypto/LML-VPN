@@ -6,9 +6,11 @@ const net=require('node:net');
 const dns=require('node:dns/promises');
 const {performance}=require('node:perf_hooks');
 const {ConfigEngine,verifyThroughProxy}=require('./config-engine.cjs');
-// Xray plus its TLS stack is memory-heavy on Windows. A small pool and
-// a short yield between children avoid bursts that freeze or kill the UI.
-const MAX_CONFIGS=6000, CONCURRENCY=2, WORKER_YIELD_MS=75;
+// Xray plus its TLS stack is memory-heavy on Windows. The pool stays small
+// and a short yield between children avoids bursts that freeze or kill the UI,
+// but the pool is wide enough that a good config is found in seconds instead
+// of minutes: two at a time tested the whole candidate list end to end.
+const MAX_CONFIGS=6000, CONCURRENCY=6, WORKER_YIELD_MS=30;
 function workerYield(ms,signal){return new Promise(resolve=>{
  if(!ms||signal?.aborted)return resolve();let done=false;
  const end=()=>{if(done)return;done=true;clearTimeout(timer);signal?.removeEventListener('abort',end);resolve();};

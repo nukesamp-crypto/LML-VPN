@@ -1,4 +1,4 @@
-# LML VPN 1.0.1 — third-party notices
+# LML VPN 1.0.4 — third-party notices
 
 LML VPN is an independent project, not an official or endorsed product of Psiphon, Shirokhorshid, Lantern, TheFeed, WireGuard, Xray or the other projects below. No warranty is provided. License texts shipped with the application are in [`desktop/resources/licenses/`](desktop/resources/licenses/); Electron/Chromium's own notices are also included in the installed application. The corresponding LML source and pinned upstream source snapshots are provided in the `LML-VPN-1.0.1-source.tar.xz` release asset, except for large Chromium dependency checkouts, whose retrieval is described below. Go modules are pinned in each source tree's `go.mod` and `go.sum` and may need network access.
 
@@ -24,3 +24,16 @@ The LML wordmark is rendered from DejaVu Sans Bold; see `DEJAVU-LICENSE.txt`. Co
 ## TheFeed TeleMirror for public Telegram channels
 
 The config search runs the official TheFeed v0.41.0 TeleMirror in a dedicated private process and retrieves public Telegram channel previews via Google Translate. The user's separate TheFeed channel list and settings are not modified. Google may see requested public channel names and the requesting network address. The service can change, block automated access, rate-limit requests or present a CAPTCHA; Google, Telegram and independent channel/server operators do not endorse LML. Links are untrusted data, locally validated and HTTPS-tested through isolated Xray instances; a successful test is not a safety or future availability guarantee.
+
+## افزوده‌های نسخهٔ ۱.۰.۴
+
+نسخهٔ ۱.۰.۴ سه خانوادهٔ اجزای تازه دارد. متن مجوز همه در [`desktop/resources/licenses/`](desktop/resources/licenses/) و سورس کامل در [`desktop/resources/source/extra/`](desktop/resources/source/extra/) است.
+
+- **Tor Expert Bundle** — Tor is distributed under the 3-clause BSD license; see `TOR-INTEGRATION-NOTICE.txt`. The Windows `tor.exe` and `pluggable_transports/lyrebird.exe` are taken unmodified from the official Tor Browser Expert Bundle and verified against pinned SHA-256 values in `desktop/lib/tor-engine.cjs` before every launch. Tor is not affiliated with LML.
+- **Aether / sing-box / sing-tun** — Aether core is AGPL-3.0 (`Aether-Core-AGPL-3.0.txt`, `AetherST-LICENSE.txt`); the sing-box and sing-tun libraries it links carry their own terms (`SagerNet-sing-box-LICENSE.txt`, `SagerNet-sing-tun-LICENSE.txt`). The AGPL source of the Aether binaries shipped here is provided in the `extra/` source kit.
+- **SenPai Scanner** — MIT, copyright Matin SenPai; <https://github.com/MatinSenPai/SenPaiScanner>, upstream v1.1.1. Source and Go dependency notices: `SenPaiScanner-MIT.txt`, `SenPai-GO-DEPENDENCY-NOTICES.txt`, `SCANNER-GO-DEPENDENCY-NOTICES.txt`. Not affiliated with LML.
+- **Cloudflare measurement tools** — `cf-knife` (GPL-3.0), `CloudflareSpeedTest` (GPL-3.0), `CFScanner` (MIT), `cfiptest` (MIT): `CF-Knife-GPL-3.0.txt`, `CloudflareSpeedTest-GPL-3.0.txt`, `CFScanner-MIT.txt`, `cfiptest-MIT.txt`. Sources in `extra/`.
+- **TheFeed LML bridge** — MIT, copyright Sarto; the `lml-proxy-mirror` command extends TheFeed and its source ships in `extra/thefeed-lml-bridge-source.tar.gz` (`TheFeed-bridge-MIT.txt`).
+- **tping** — MIT, copyright Erfan Bahramali; version 1.1.0, source and entry point in `extra/` (`tping-MIT.txt`).
+- **Lion and Sun emblem** — the IR flag artwork used in the UI is CC0 (`IR-LION-SUN-CC0.txt`).
+- **README banner and buttons** — produced for this project with the Vazirmatn font (OFL-1.1) and original SVG icons; no third-party stock artwork is used.

@@ -1,0 +1,1 @@
+{"name":"lml-vpn","productName":"LML VPN","version":"1.0.4","description":"LML VPN with Tor, Aether WARP and Psiphon chaining","author":"LML VPN","license":"GPL-3.0-or-later","private":true,"devDependencies":{"electron-builder":"26.18.0"}}

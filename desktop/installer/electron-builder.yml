@@ -1,0 +1,31 @@
+appId: com.lmlvpn.desktop
+productName: LML VPN
+copyright: Copyright © 2026 LML VPN contributors
+electronVersion: 45.2.1
+compression: normal
+directories:
+  output: ../deliverables/revised-1.0.4
+  buildResources: resources
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  icon: resources/icon.ico
+  signAndEditExecutable: false
+nsis:
+  artifactName: LML VPN-1.0.4.EXE
+  oneClick: false
+  perMachine: true
+  allowElevation: true
+  allowToChangeInstallationDirectory: false
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: LML VPN
+  installerIcon: resources/icon.ico
+  uninstallerIcon: resources/icon.ico
+  license: resources/license.txt
+  differentialPackage: false
+  deleteAppDataOnUninstall: false
+  include: resources/installer.nsh
+  runAfterFinish: true

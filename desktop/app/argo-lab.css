@@ -1,0 +1,18 @@
+/* The Argo route is selected and controlled from the main engine panel. */
+.argo-icon{background:#eaf4f5;border:1px solid #d2e7e8;color:#44868b}
+.argo-icon svg{width:24px;height:24px}
+.argo-home-controls{background:#f5fbfb;border-color:#d5e8e7;min-width:0}
+.argo-home-controls>label,.argo-input label{color:#427a7e;font-size:11px;font-weight:700}
+.argo-input{display:grid;gap:6px;min-width:0}
+.argo-input input,.argo-input textarea{width:100%;min-width:0;box-sizing:border-box;padding:8px;border:1px solid #d5e5e5;border-radius:8px;background:#fff;color:#304e4e;font:11px/1.6 Consolas,monospace;text-align:left}
+.argo-input textarea{resize:vertical}
+.argo-input small{font-size:10px;line-height:1.8;color:#718c8c}
+.argo-actions{display:flex;gap:6px;flex-wrap:wrap}
+.argo-actions .button{font-size:10px;padding:8px 10px}
+.argo-warning{border:1px solid #d6a66b;background:#fff5e8;color:#794d1c;border-radius:8px;padding:8px 9px;font-size:11px;line-height:1.8;overflow-wrap:anywhere}
+.argo-local{margin:2px 0;padding:7px;border:1px solid #d9e9e8;border-radius:7px;color:#39696b;background:#fff;font:10px/1.7 Consolas,monospace;text-align:left;overflow-wrap:anywhere;user-select:text}
+html[data-theme="dark"] .argo-icon{background:#1b3b3c;border-color:#456f71;color:#b2dedb}
+html[data-theme="dark"] .argo-home-controls{background:#172c2c;border-color:#43605e}
+html[data-theme="dark"] .argo-home-controls>label,html[data-theme="dark"] .argo-input label{color:#cce8e4}
+html[data-theme="dark"] .argo-warning{background:#43372a;border-color:#926f4b;color:#ffe1b5}
+html[data-theme="dark"] .argo-local{background:#102020;border-color:#45605f;color:#d5f0ec}

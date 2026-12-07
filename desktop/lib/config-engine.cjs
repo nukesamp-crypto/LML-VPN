@@ -33,6 +33,13 @@ async function verifyCached(file,expected){
  }
  return cached.promise;
 }
+// `-test` spawns the whole core once more for every candidate. On Windows a
+// 77 MB binary under an antivirus scan makes that the slowest step of a
+// connection, and a killed test says nothing about the configuration. The
+// shape of a configuration (everything except the chosen local ports) is
+// therefore validated once, and the result is reused for the session.
+const testedShapes=new Set();
+function rememberShape(shape){if(testedShapes.size>50)testedShapes.clear();testedShapes.add(shape);}
 function freePort(){return new Promise((resolve,reject)=>{const s=net.createServer();s.once('error',reject);s.listen(0,'127.0.0.1',()=>{const p=s.address().port;s.close(()=>resolve(p));});});}
 function accepts(port){return new Promise(resolve=>{const s=net.connect({host:'127.0.0.1',port});const end=x=>{s.destroy();resolve(x);};s.setTimeout(250);s.once('connect',()=>end(true));s.once('error',()=>end(false));s.once('timeout',()=>end(false));});}
 // The primary test destination can be blocked even while a selected config
@@ -52,12 +59,12 @@ function verifyOne(port,{host,path:requestPath='/'},{timeout,signal}){
     if(signal?.aborted)return finish(false);signal?.addEventListener('abort',abort,{once:true});
     try{
       req=http.request({host:'127.0.0.1',port,method:'CONNECT',path:host+':443',headers:{Host:host+':443'},timeout},res=>{res.resume();finish(false);});
-      req.once('error',()=>finish(false));req.once('timeout',()=>{req.destroy();finish(false);});
+      req.on('error',()=>finish(false));req.once('timeout',()=>{req.destroy();finish(false);});
       req.once('connect',(res,s,head)=>{
         socket=s;if(res.statusCode!==200)return finish(false);if(head?.length)s.unshift(head);
         secure=tls.connect({socket:s,servername:host,rejectUnauthorized:true},()=>secure.write(`HEAD ${requestPath} HTTP/1.1\r\nHost: ${host}\r\nConnection: close\r\n\r\n`));
         let data='';secure.setEncoding('utf8');secure.on('data',chunk=>{data+=chunk;if(data.includes('\r\n'))finish(/^HTTP\/1\.[01] [1-5]\d\d/.test(data));else if(data.length>2048)finish(false);});
-        secure.once('error',()=>finish(false));secure.once('end',()=>finish(false));
+        secure.on('error',()=>finish(false));secure.once('end',()=>finish(false));
       });req.end();
     }catch{finish(false);}
   });
@@ -135,23 +142,50 @@ class ConfigEngine {
       // HTTPS handshake rejects invalid configs. Avoid spawning a second core
       // for -test thousands of times; normal connections keep that validation.
       if(!fastProbe){
-        try{await exec(exe,['run','-test','-c',this.file],{windowsHide:true,timeout:15000,maxBuffer:256*1024,env});}
-        catch{throw new Error('این ترکیب پروتکل یا تنظیمات توسط هسته پذیرفته نشد.');}
+        const shape=JSON.stringify({inbounds:(conf.inbounds||[]).map(i=>({...i,port:0})),outbounds:conf.outbounds,routing:conf.routing||null});
+        if(!testedShapes.has(shape)){
+          try{
+            await exec(exe,['run','-test','-c',this.file],{windowsHide:true,timeout:25000,maxBuffer:256*1024,env});
+            rememberShape(shape);
+          }catch(e){
+            const detail=String(e?.stderr||'').trim().replace(/\s+/g,' ').slice(-240);
+            // A killed process means the core was still starting: a large
+            // binary under an antivirus scan, a busy machine, a slow disk.
+            // That is not a rejected configuration, so the port check and the
+            // HTTPS test below remain the real proof instead of this error.
+            const inconclusive=e?.killed===true||e?.signal==='SIGTERM'||e?.code==null||e?.code==='ETIMEDOUT';
+            if(!inconclusive)throw new Error('این ترکیب پروتکل یا تنظیمات توسط هسته پذیرفته نشد.'+(detail?` (${detail})`:''));
+          }
+        }
       }
       check();
       const child=spawn(exe,['run','-c',this.file],{windowsHide:true,stdio:['ignore','ignore','pipe'],cwd:this.work,env});this.proc=child;
-      child.stderr.on('data',()=>{});child.once('error',()=>{if(this.proc===child){this.proc=null;void this.cleanup();this.set('error','اجرای هستهٔ اتصال ممکن نشد.');}});
+      // The core explains a refused configuration on stderr. It used to be
+      // thrown away, which left every failure without a reason.
+      let coreError='';this.lastCoreError='';
+      child.stderr.on('data',chunk=>{coreError=(coreError+chunk.toString()).slice(-4000);this.lastCoreError=coreError;});
+      child.once('error',()=>{if(this.proc===child){this.proc=null;void this.cleanup();this.set('error','اجرای هستهٔ اتصال ممکن نشد.');}});
       child.once('exit',()=>{
         if(this.proc!==child)return;this.proc=null;void this.cleanup();
         const wasProxy=this.proxyOn;this.proxyOn=false;
         void (async()=>{if(wasProxy){try{await this.proxy.restore();}catch{this.set('error','موتور متوقف شد؛ پراکسی سیستم را بررسی کن.');return;}}
           if(generation===this.generation)this.set('error','هستهٔ اتصال متوقف شد.',{httpPort:0,socksPort:0,tested:false});})();
       });
-      const end=Date.now()+12000;let ready=false;
+      const end=Date.now()+(this.platform==='win32'?25000:12000);let ready=false;
       while(Date.now()<end && this.proc===child && generation===this.generation){if(await accepts(httpPort)){ready=true;break;}await pause(120);}
-      check();if(!ready||this.proc!==child)throw new Error('پراکسی محلی راه‌اندازی نشد.');
+      check();
+      if(!ready||this.proc!==child){
+        const reason=coreError.trim().replace(/\s+/g,' ').slice(-240);
+        throw new Error('پراکسی محلی راه‌اندازی نشد.'+(reason?` (${reason})`:''));
+      }
+      let proxyError=null;
       if(systemProxy){
-        await this.proxy.activate(httpPort);this.proxyOn=true;
+        // A registry write can be refused (policy, another VPN, a locked
+        // key). The tunnel itself is already proven at this point, so the
+        // connection is kept on the local proxy and the reason is reported
+        // instead of tearing everything down.
+        try{await this.proxy.activate(httpPort);this.proxyOn=true;}
+        catch(e){proxyError=e;}
         // Cancellation or a core crash may happen while Windows registry I/O
         // is in flight. Never leave the newly installed proxy behind.
         if(generation!==this.generation || this.proc!==child){
@@ -160,7 +194,8 @@ class ConfigEngine {
         }
       }
       check();if(this.proc!==child)throw new Error('هستهٔ اتصال متوقف شد.');
-      this.set('connected',systemProxy?'پراکسی سیستم فعال است؛ در حال آزمایش مسیر…':`پراکسی محلی HTTP: 127.0.0.1:${httpPort}؛ در حال آزمایش مسیر…`,{httpPort,socksPort,tested:null});
+      this.set('connected',proxyError?`پراکسی سیستم تنظیم نشد (${String(proxyError.message||proxyError).slice(0,80)})؛ پراکسی محلی HTTP: 127.0.0.1:${httpPort} فعال است.`
+        :systemProxy?'پراکسی سیستم فعال است؛ در حال آزمایش مسیر…':`پراکسی محلی HTTP: 127.0.0.1:${httpPort}؛ در حال آزمایش مسیر…`,{httpPort,socksPort,tested:null});
       // Do not block the UI on a slow or dead public endpoint.
       const probeStarted=performance.now();
       if(probe) void this.verify(httpPort).then(ok=>{

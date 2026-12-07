@@ -12,8 +12,8 @@ const {spawn} = require('node:child_process');
 const {EventEmitter} = require('node:events');
 const {ensureOfficialResolvers,validateOfficialResolvers} = require('./thefeed-resolvers.cjs');
 
-const RELEASE = 'v0.41.0';
-const WINDOWS_SHA256 = '2ab0e12b192469739bc955c6583f0498f93d4339b9730bc246065f11680911bf';
+const RELEASE = 'v0.45.0';
+const WINDOWS_SHA256 = 'e9fc6a36d810e799963ebb111e03447cafb707965af357eac47824d2aff1cb89';
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 function sha256(file) {

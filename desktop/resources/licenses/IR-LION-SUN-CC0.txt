@@ -1,0 +1,11 @@
+Lion and Sun flag reconstruction
+
+The image at app/assets/flags/ir.svg is the modern reconstruction of the
+historical Lion and Sun flag by Hoomanzahedi / ConflictFan published at:
+https://commons.wikimedia.org/wiki/File:Lion_and_Sun_flag_(historical).svg
+
+The author has dedicated this work to the public domain under CC0 1.0:
+https://creativecommons.org/publicdomain/zero/1.0/
+
+The original file is used unchanged. Its SHA-256 is:
+bf6e18a696b725ce3d07342558a19c384c296fb60ce294dd7d100ac703fb3a7c

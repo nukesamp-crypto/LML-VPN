@@ -1,0 +1,29 @@
+Go module dependencies of the LML 1.0.4 scanner binaries
+==========================================================
+
+Every module below is linked into the listed executable. The full
+license texts of the modules are inside the vendor trees of the source
+archives in resources/source/extra/, and the main license files are
+in resources/licenses/ of the installed application.
+
+The list was produced from the actual build, so it contains only the
+modules that the shipped binaries really link, not every module that
+the upstream projects declare.
+
+
+senpai-scanner.exe
+------------------------------------------------------------------
+The module list of the upstream SenPai Scanner v1.1.1 release build is
+recorded in SenPai-GO-DEPENDENCY-NOTICES.txt, together with the license
+texts of every module it links.
+
+
+Removed in 1.0.4
+------------------------------------------------------------------
+The CloudflareSpeedTest, cfiptest, CF-Knife and CF Domain executables and
+the TheFeed TeleMirror bridge helper are not part of this release. Their
+module lists were removed from this file with the binaries themselves.
+
+The upstream sources of all of them stay in resources/source/extra/, so the
+earlier builds remain reproducible and auditable, and the license texts of
+every module they link remain in the vendor trees of those archives.

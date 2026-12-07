@@ -1,0 +1,31 @@
+/* Dark palette for the complete Windows interface, including the advanced panel. */
+html[data-theme="dark"]{color-scheme:dark;--bg:#101820;--side:#121c23;--card:#18252d;--card2:#1c2c32;--stroke:#34464a;--ink:#edf4ed;--muted:#a2b3aa;--dim:#80938a;--gold:#dbbf80;--gold2:#c5a66b;--green:#91c8a3}
+html[data-theme="dark"],html[data-theme="dark"] body{background:#101820;color:#edf4ed}
+html[data-theme="dark"] .app-shell{background:radial-gradient(ellipse at 5% 0%,#1d302d,transparent 40%),#101820}
+html[data-theme="dark"] .sidebar{background:#111c22;border-color:#34413d;box-shadow:none}
+html[data-theme="dark"] .brand strong,html[data-theme="dark"] .mobile-brand strong{color:#ead9b2}
+html[data-theme="dark"] .brand span,html[data-theme="dark"] .side-caption,html[data-theme="dark"] .version{color:#9aaba3}
+html[data-theme="dark"] .nav-item{color:#aebfb5}html[data-theme="dark"] .nav-item:hover,html[data-theme="dark"] .nav-item.active{background:#26392f;color:#e4f1df}
+html[data-theme="dark"] .channel-card{background:#1d3029;border-color:#395347}html[data-theme="dark"] .channel-card b{color:#e4f0e5}html[data-theme="dark"] .channel-card small{color:#aac1b0}
+html[data-theme="dark"] .card,html[data-theme="dark"] .credit-project{background:#18252d;border-color:#34464a;box-shadow:none;color:#edf4ed}
+html[data-theme="dark"] .heritage-banner{background-image:linear-gradient(270deg,rgba(16,28,31,.98) 0%,rgba(17,30,31,.92) 38%,rgba(17,30,31,.23) 100%),url('assets/pasargadae-light.png')}
+html[data-theme="dark"] .connect-card{background:radial-gradient(ellipse at 50% 48%,#253b31 0,transparent 55%),#18252d}
+html[data-theme="dark"] .top-greeting h1,html[data-theme="dark"] .page-title-row h2,html[data-theme="dark"] .card-heading h2,html[data-theme="dark"] .section-title h3,html[data-theme="dark"] .state-line strong,html[data-theme="dark"] h2,html[data-theme="dark"] h3,html[data-theme="dark"] .country-heading b,html[data-theme="dark"] .setting-row b,html[data-theme="dark"] .detail-head h3,html[data-theme="dark"] .credit-project strong{color:#e7f0e7}
+html[data-theme="dark"] p,html[data-theme="dark"] small,html[data-theme="dark"] .config-foot,html[data-theme="dark"] .block-head p,html[data-theme="dark"] .setting-row p,html[data-theme="dark"] .country-card p,html[data-theme="dark"] .connection-copy p,html[data-theme="dark"] .top-greeting p{color:#a4b8aa}
+html[data-theme="dark"] label,html[data-theme="dark"] .form-label,html[data-theme="dark"] .aether-form-grid label{color:#ccddd0}
+html[data-theme="dark"] input:not([type="checkbox"]),html[data-theme="dark"] select,html[data-theme="dark"] textarea{background:#122128;border:1px solid #3c5550;color:#eff5ee}
+html[data-theme="dark"] .status-pill,html[data-theme="dark"] .country-card,html[data-theme="dark"] .engine-choice,html[data-theme="dark"] .config-item,html[data-theme="dark"] .config-selected,html[data-theme="dark"] .config-warning,html[data-theme="dark"] .config-intro,html[data-theme="dark"] .protocol-card{background:#1d3030;border-color:#3a5046;color:#d9e9db}
+html[data-theme="dark"] .engine-choice.active,html[data-theme="dark"] .protocol-card[aria-pressed="true"]{background:#284638;border-color:#84ae90}
+html[data-theme="dark"] .engine-text b,html[data-theme="dark"] .feature-card b,html[data-theme="dark"] .protocol-copy b,html[data-theme="dark"] .config-selected .selected-name{color:#e2f0e3}
+html[data-theme="dark"] .protocol-mark,html[data-theme="dark"] .block-icon,html[data-theme="dark"] .quick-icon,html[data-theme="dark"] .credit-project-mark{background:#284333;color:#aad6b2}
+html[data-theme="dark"] .button.subtle,html[data-theme="dark"] .back-to-settings,html[data-theme="dark"] .aether-presets button{background:#243c32;border-color:#415f4f;color:#d4ecda}
+html[data-theme="dark"] .button.primary{color:#fff}
+html[data-theme="dark"] .aether-simple,html[data-theme="dark"] .aether-import-box,html[data-theme="dark"] .aether-summary-status,html[data-theme="dark"] .aether-activity{background:#1c302b;border-color:#3a5646;color:#deeddf}
+html[data-theme="dark"] .aether-compact-head h2,html[data-theme="dark"] .aether-title h3,html[data-theme="dark"] .aether-toggles b,html[data-theme="dark"] .aether-import-box b,html[data-theme="dark"] .aether-fold summary{color:#d8ebda}
+html[data-theme="dark"] .aether-stats,html[data-theme="dark"] .aether-stats>div,html[data-theme="dark"] .aether-fold,html[data-theme="dark"] .aether-local>div,html[data-theme="dark"] .setting-row,html[data-theme="dark"] .connection-bottom{border-color:#3c5048}
+html[data-theme="dark"] .aether-stats b,html[data-theme="dark"] .aether-local>div,html[data-theme="dark"] .aether-activity li{color:#c7decc}
+html[data-theme="dark"] .feed-viewport{background:#1a282b;border-color:#3b4d47}
+html[data-theme="dark"] .main-footer{border-color:#3c4a46;color:#a8bbb0}
+html[data-theme="dark"] .switch span{background:#4a5d55}html[data-theme="dark"] .switch input:checked+span{background:#80b38d}
+/* LML additions for the dark palette. */
+html[data-theme="dark"] .shiro-lml-toggle{border-color:#3a5046}
