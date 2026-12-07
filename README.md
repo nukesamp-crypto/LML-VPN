@@ -141,27 +141,4 @@ npm run build:win -- --publish never
 ```
 
 خروجی در `desktop/release-output/` ساخته می‌شود. جزئیات کامل در [docs/BUILD.md](docs/BUILD.md).
-
-### ساختار مخزن
-
-| مسیر | محتوا |
-| --- | --- |
-| [`desktop/main.cjs`](desktop/main.cjs) · [`desktop/lib/`](desktop/lib) | فرایند اصلی و موتورهای اتصال (Tor، Aether، Argo، Psiphon، Lantern، Xray، اسکنرها) |
-| [`desktop/app/`](desktop/app) | رابط کاربری (HTML/CSS/JS) و دارایی‌ها |
-| [`desktop/vendor/radiance/`](desktop/vendor/radiance) | درخت اصلاح‌شدهٔ Radiance برای سرویس داخلی LML |
-| [`desktop/lantern-helper/`](desktop/lantern-helper) | هلپر IPC لنترن |
-| [`desktop/tools/`](desktop/tools) | دریافت‌کننده‌های رسمی باینری‌ها با بررسی SHA-256 |
-| [`desktop/resources/licenses/`](desktop/resources/licenses) | متن مجوز تمام اجزای شخص ثالث، همان‌گونه که در برنامه نصب می‌شود |
-| [`desktop/resources/source/extra/`](desktop/resources/source/extra) | سورس کامل اجزای مستقل اضافه‌شده در ۱.۰.۴ (SenPai، TheFeed bridge، cf-knife، …) |
-| [`desktop/installer/`](desktop/installer) | اسکریپت‌های NSIS و پیکربندی electron-builder همان ساختِ منتشرشده |
-| [`docs/`](docs) | راهنمای ساخت و یادداشت‌های نسخه |
-
----
-
-## 📄 سورس و مجوز
-
-- [بستهٔ سورس ۱.۰.۱](https://github.com/nukesamp-crypto/LML-VPN/releases/tag/v1.0.1-lml) · [آخرین نسخه](https://github.com/nukesamp-crypto/LML-VPN/releases/latest)
-- [مجوز پروژه (GPL-3.0-or-later)](LICENSE)
-- [اجزای شخص ثالث](THIRD-PARTY-NOTICES.md)
-
 </div>
