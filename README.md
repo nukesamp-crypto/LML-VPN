@@ -3,12 +3,12 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/nukesamp-crypto/LML-VPN/releases/download/v1.0.1-lml/LML-VPN-Setup-1.0.1-LML.exe"><img src="docs/readme/download.png" width="220" alt="دانلود نصاب ۱.۰.۱"></a>
+  <a href="https://github.com/nukesamp-crypto/LML-VPN/releases/latest"><img src="docs/readme/download.png" width="220" alt="دانلود آخرین نسخه"></a>
   &nbsp;
   <a href="https://github.com/nukesamp-crypto/LML-VPN/releases/latest"><img src="docs/readme/release.png" width="220" alt="صفحهٔ انتشار"></a>
 </p>
 
-<p align="center"><sub>نسخهٔ ۱.۰.۱ &nbsp; · &nbsp; ویندوز ۶۴ بیتی &nbsp; · &nbsp; GPL-3.0-or-later</sub></p>
+<p align="center"><sub>نسخهٔ ۱.۰.۴ &nbsp; · &nbsp; ویندوز ۶۴ بیتی و اندروید &nbsp; · &nbsp; GPL-3.0-or-later</sub></p>
 
 <div dir="rtl">
 
@@ -75,6 +75,6 @@
 
 ## سورس و مجوز
 
-[بستهٔ سورس](https://github.com/nukesamp-crypto/LML-VPN/releases/tag/v1.0.1-lml) · [مجوز پروژه](LICENSE) · [اجزای شخص ثالث](THIRD-PARTY-NOTICES.md)
+[بستهٔ سورس](https://github.com/nukesamp-crypto/LML-VPN/releases/tag/v1.0.1-lml) · [آخرین نسخه](https://github.com/nukesamp-crypto/LML-VPN/releases/latest) · [مجوز پروژه](LICENSE) · [اجزای شخص ثالث](THIRD-PARTY-NOTICES.md)
 
 </div>
